@@ -142,6 +142,20 @@ textarea:focus,input[type=text]:focus{border-color:rgba(255,181,71,.75);
 .now li::before{content:"";position:absolute;left:2px;top:18px;width:7px;height:7px;border-radius:50%;
   background:var(--amber);box-shadow:0 0 10px var(--amber)}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* a finished run: download the project files, or deploy */
+.now li.ok::before{background:var(--mint);box-shadow:0 0 10px var(--mint)}
+.now li.still{animation:none}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.acts .button{width:100%;height:48px;padding:0 10px;font-size:15px}
+.button.mint{color:#03251D;background:linear-gradient(135deg,#3EE6C1,#9AF7E0);
+  box-shadow:0 14px 44px -12px rgba(62,230,193,.75),inset 0 1px 0 rgba(255,255,255,.6)}
+.button.mint:hover{box-shadow:0 22px 60px -12px rgba(62,230,193,.9),inset 0 1px 0 rgba(255,255,255,.6)}
+.button:disabled{opacity:.62;cursor:default;transform:none;filter:none}
+.now .actmsg{grid-column:1/-1;font-size:13px;color:var(--dim);margin-top:2px;min-height:1.5em}
+.addr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:12px}
+.addr code{font:500 13.5px/1.3 var(--mono);color:var(--mint);border:1px solid rgba(62,230,193,.36);
+  background:rgba(62,230,193,.08);border-radius:10px;padding:9px 12px;word-break:break-all}
+.addr small{font:600 10px/1 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
 .stations{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px;margin-top:14px}
 .st{position:relative;padding:14px 12px 12px;border-radius:14px;border:1px solid var(--line2);background:rgba(12,14,22,.62);
   overflow:hidden}
@@ -199,6 +213,8 @@ footer .wrap{padding-top:10px;padding-bottom:16px;color:var(--dim);font-size:13p
   .st .t{min-height:0}
   .foot-row .button{width:100%}
   .now{padding:20px}
+  #building.over .now{order:-1;min-height:0;margin-top:14px}   /* run over: the two options come first, on screen without scrolling */
+  #building.over .theatre .spot{min-height:300px}
 }
 @media (prefers-reduced-motion:reduce){
   *{animation:none!important;transition:none!important}
@@ -270,7 +286,14 @@ footer .wrap{padding-top:10px;padding-bottom:16px;color:var(--dim);font-size:13p
       </div>
       <div class="theatre">
         <div class="spot" id="spot-build" aria-hidden="true"></div>
-        <div class="glass now" aria-live="polite"><div class="eyebrow"><span class="pulse"></span>Demo run</div><h2 id="nowh">Starting</h2><p id="nowp"></p><ul id="nowl"></ul></div>
+        <div class="glass now" aria-live="polite"><div class="eyebrow"><span class="pulse"></span>Demo run</div><h2 id="nowh">Starting</h2><p id="nowp"></p><ul id="nowl"></ul>
+          <div class="addr" id="addr" hidden><code id="addrt"></code><small>Demo address</small></div>
+          <div class="acts" id="acts" hidden>
+            <button class="button" id="dl" type="button">Download .zip</button>
+            <button class="button mint" id="dep" type="button">Deploy</button>
+            <p class="actmsg" id="actmsg"></p>
+          </div>
+        </div>
       </div>
       <div class="stations" id="stations"></div>
       <div class="brief" id="brief" hidden><b id="briefl">What went in</b><span id="brieft"></span></div>
@@ -813,6 +836,7 @@ requestAnimationFrame(draw);
     var brief = text.replace(/\s+/g, " ");
     if(brief.length > 280) brief = brief.slice(0, 280).replace(/\s+\S*$/, "") + "…";
     run = {name: name, kind: kind, brief: brief, file: file ? file.name : "", started: Date.now()};
+    got = "";
     save(); location.hash = "building"; route();
   });
 
@@ -839,6 +863,7 @@ requestAnimationFrame(draw);
     drawn = key;
     tell("stage", {cur: cur, done: done, name: who});
 
+    $("building").classList.toggle("over", done);
     $("kick").textContent = done ? "Demo run complete" : "On the line";
     if(done) heading(who + " has been through", "every stage.");
     else heading(who + " is being", "built.");
@@ -860,25 +885,105 @@ requestAnimationFrame(draw);
       host.appendChild(d);
     });
 
+    if(done){ clearInterval(timer); timer = null; depDrawn = null; ready(); return; }
     var h, p = "", list = [];
-    if(done){ h = "That is the path a build takes"; p = "A real build runs for many hours and stops twice for your approval: once on the scope, once on the design."; }
-    else if(cur < 0){ h = "Brief received"; p = "The factory is picking it up."; }
+    if(cur < 0){ h = "Brief received"; p = "The factory is picking it up."; }
     else { h = "Now: " + STAGES[cur][1]; list = STAGES[cur][2]; }
     $("nowh").textContent = h; $("nowp").textContent = p; $("nowp").hidden = !p;
     var ul = $("nowl"); ul.innerHTML = ""; ul.hidden = !list.length;
     list.forEach(function(line){ var li = document.createElement("li"); li.textContent = line; ul.appendChild(li); });
-
-    if(done){ clearInterval(timer); timer = null; }
+    $("acts").hidden = true; $("addr").hidden = true;
   }
 
-  $("again").addEventListener("click", function(){ run = null; save(); location.hash = "start"; route(); });
+  // ---------- a finished run: download the project files as a zip, or deploy to our servers
+  var DEPLOY = ["Setting up your server", "Starting the app and its database", "Checking that it answers"], STEP = 2.2;
+  var depTimer = null, depDrawn = null, got = "";
+  function slug(){
+    var s = (run && run.name || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40).replace(/-+$/, "");
+    return s || "your-product";
+  }
+  function ready(){
+    if(!run) return;
+    var who = run.name || "Your product", t = run.deployAt ? (Date.now() - run.deployAt) / 1000 : -1;
+    var step = t < 0 ? -1 : Math.min(DEPLOY.length, Math.floor(t / STEP));   // -1 not asked for, then one step at a time, then live
+    var live = step >= DEPLOY.length, busy = step >= 0 && !live;
+    if(!busy){ clearInterval(depTimer); depTimer = null; } else if(!depTimer) depTimer = setInterval(ready, 300);
+    $("actmsg").textContent = got ? "Downloading " + got + ". It is a demo package."
+      : busy || live ? "" : "A real build runs for many hours and stops twice for your approval.";
+    if(step === depDrawn) return;
+    depDrawn = step;
+
+    $("acts").hidden = false;
+    $("nowh").textContent = live ? who + " is live" : busy ? "Deploying " + who : "Next: download or deploy";
+    var p = live ? "It is running on our servers." : busy ? "" : "Take the project files as a zip, or put the product live on our servers.";
+    $("nowp").textContent = p; $("nowp").hidden = !p;
+    var ul = $("nowl"); ul.innerHTML = ""; ul.hidden = !busy;
+    if(busy) DEPLOY.slice(0, step + 1).forEach(function(line, i){
+      var li = document.createElement("li"); li.textContent = line; if(i < step) li.className = "ok still"; ul.appendChild(li);
+    });
+    $("addr").hidden = !live; $("addrt").textContent = slug() + ".jinka.vishvex.com";
+    var d = $("dep"); d.disabled = busy || live; d.textContent = live ? "Deployed" : busy ? "Deploying…" : "Deploy";
+    $("state").textContent = live ? "Live" : busy ? "Deploying" : "Demo run complete";
+    $("dot").className = "dot" + (busy ? "" : " still");
+    if(busy){ tell("stage", {cur: 6, done: false, name: who}); tell("pulse"); }   // the scene shows the globe while it goes out
+    else if(live) tell("stage", {cur: -1, done: true, name: who});
+  }
+  $("dep").addEventListener("click", function(){ if(!run || run.deployAt) return; run.deployAt = Date.now(); save(); ready(); });
+
+  // The demo package is a real zip, made here in the browser: the folders a finished build hands over.
+  var CRC = (function(){ var t = [], n, c, k; for(n = 0; n < 256; n++){ c = n; for(k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  function crc32(b){ var c = -1; for(var i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ -1) >>> 0; }
+  function zip(files){   // [[path, text], ...] in, a zip file out; stored as they are, the files are tiny
+    var enc = new TextEncoder(), parts = [], index = [], at = 0, d = new Date();
+    var time = d.getHours() << 11 | d.getMinutes() << 5 | d.getSeconds() >> 1;
+    var date = (d.getFullYear() - 1980) << 9 | (d.getMonth() + 1) << 5 | d.getDate();
+    files.forEach(function(f){
+      var name = enc.encode(f[0]), body = enc.encode(f[1]), crc = crc32(body);
+      var h = new DataView(new ArrayBuffer(30));
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true);
+      h.setUint16(10, time, true); h.setUint16(12, date, true); h.setUint32(14, crc, true);
+      h.setUint32(18, body.length, true); h.setUint32(22, body.length, true); h.setUint16(26, name.length, true);
+      var c = new DataView(new ArrayBuffer(46));
+      c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true);
+      c.setUint16(12, time, true); c.setUint16(14, date, true); c.setUint32(16, crc, true);
+      c.setUint32(20, body.length, true); c.setUint32(24, body.length, true); c.setUint16(28, name.length, true); c.setUint32(42, at, true);
+      parts.push(h.buffer, name, body); index.push(c.buffer, name);
+      at += 30 + name.length + body.length;
+    });
+    var size = 0; index.forEach(function(x){ size += x.byteLength; });
+    var e = new DataView(new ArrayBuffer(22));
+    e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true);
+    e.setUint32(12, size, true); e.setUint32(16, at, true);
+    return new Blob(parts.concat(index, [e.buffer]), {type: "application/zip"});
+  }
+  function pack(){
+    var who = run.name || "Your product", root = slug() + "/", demo = "\n\nThis is a demo package from Jinka. This is a demo only.\n";
+    var folders = [["web", "the web app"], ["mobile", "the iOS and Android app"], ["server", "the APIs behind them"],
+      ["database", "the database and its set-up"], ["tests", "the automated tests"], ["docs", "the documentation"]];
+    var files = [[root + "README.md", "# " + who + "\n\nA finished build hands over these folders, with the full source code:\n\n"
+      + folders.map(function(f){ return "- " + f[0] + "/  " + f[1]; }).join("\n")
+      + (run.brief ? "\n\nWhat went in:\n\n" + run.brief : "") + demo]];
+    folders.forEach(function(f){
+      files.push([root + f[0] + "/README.md", "# " + who + ": " + f[1] + "\n\nIn a finished build this folder holds " + f[1] + "." + demo]);
+    });
+    return zip(files);
+  }
+  $("dl").addEventListener("click", function(){
+    if(!run) return;
+    var file = slug() + ".zip", a = document.createElement("a"), url = URL.createObjectURL(pack());
+    a.href = url; a.download = file; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 20000);
+    got = file; ready(); tell("pulse");
+  });
+
+  $("again").addEventListener("click", function(){ run = null; got = ""; save(); location.hash = "start"; route(); });
 
   // ---------- which view shows: #building while a run exists, the form otherwise
   function route(){
     var building = location.hash === "#building" && !!run;
     $("start").hidden = building; $("building").hidden = !building;
     tell("view", {building: building});
-    clearInterval(timer); timer = null;
+    clearInterval(timer); timer = null; clearInterval(depTimer); depTimer = null;
     if(building){ drawn = ""; render(); if((Date.now() - run.started) / 1000 < END) timer = setInterval(render, 500); }
     window.scrollTo(0, 0);
   }
