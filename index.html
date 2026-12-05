@@ -32,7 +32,7 @@
 html{-webkit-text-size-adjust:100%}
 body{min-height:100vh;display:flex;flex-direction:column;background:var(--ink);color:var(--text);
   font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
-#scene{position:fixed;left:0;top:0;width:100%;height:100%;display:block;z-index:0;pointer-events:none}
+#scene{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;display:block;z-index:0;pointer-events:none}
 .no3d #scene{display:none}
 .no3d body{background:
   radial-gradient(900px 620px at 74% 40%,rgba(255,122,26,.17),transparent 62%),
@@ -64,9 +64,9 @@ button{font-family:inherit}
 /* ---------- shared pieces */
 .eyebrow{font:600 12px/1 Inter,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:var(--amber)}
 h1{font:700 clamp(44px,5.6vw,78px)/.96 var(--head);letter-spacing:-.045em;margin:16px 0 18px;text-wrap:balance}
-h1 i{font-style:normal;color:var(--gold);
+h1 i{font-style:normal;display:inline-block;color:var(--gold);
   background:linear-gradient(100deg,var(--amber),var(--gold) 58%,#FFE6B0);-webkit-background-clip:text;background-clip:text;
-  -webkit-text-fill-color:transparent;filter:drop-shadow(0 0 30px rgba(255,122,26,.38))}
+  -webkit-text-fill-color:transparent}
 .lead{color:var(--muted);font-size:17.5px;max-width:31em}
 .glass{background:var(--glass);border:1px solid var(--line);border-radius:20px;
   box-shadow:0 40px 90px -40px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.10);
@@ -181,6 +181,15 @@ footer .wrap{padding-top:10px;padding-bottom:16px;color:var(--dim);font-size:13p
   .lead{font-size:16.5px}
   .theatre .spot{min-height:270px}
   .now{min-height:300px;justify-content:flex-start}
+}
+@media (min-width:600px) and (max-width:900px){
+  .split .spot{height:360px}
+  .theatre .spot{min-height:380px}
+}
+@media (max-width:900px),(pointer:coarse){
+  textarea,input[type=text]{font-size:16px}   /* under 16px an iPhone zooms the page when you tap a box */
+  .examples button{padding:11px 14px;font-size:13px}
+  .tabs button{padding:12px 18px}
 }
 @media (max-width:560px){
   .row{grid-template-columns:1fr}
@@ -649,17 +658,29 @@ window.addEventListener("jk:stage", function(e){
   else show(STAGE_FORMS[d.cur] || "orb", name);
 });
 window.addEventListener("jk:pulse", function(){ pulse = Math.min(1.2, pulse + .4); });
-window.addEventListener("pointermove", function(e){ mx = e.clientX / window.innerWidth * 2 - 1; my = e.clientY / window.innerHeight * 2 - 1; }, {passive: true});
+window.addEventListener("pointermove", function(e){ if(e.pointerType === "touch") return; mx = e.clientX / window.innerWidth * 2 - 1; my = e.clientY / window.innerHeight * 2 - 1; }, {passive: true});
 canvas.addEventListener("webglcontextlost", function(e){ e.preventDefault(); off3d(); });
+canvas.addEventListener("webglcontextrestored", function(){ window.location.reload(); });   // the run is kept, so the page comes back where it was
 if(document.fonts && document.fonts.load) document.fonts.load("700 80px 'Space Grotesk'").then(fontIn, fontIn); else fontIn();
 setTimeout(fontIn, 2500);   // no font after a moment: write it with whatever font the device has
 
+// a slow device gets a softer picture rather than a jerky one: the sharpness steps down, once or twice, and stays there
+var sharp = 1, seen = 0, slowSum = 0, slowN = 0;
+function pace(gap){
+  if(++seen < 40 || gap <= 0 || gap > .25) return;          // not the first moments, and not a pause while the page was hidden
+  slowSum += gap;
+  if(++slowN < 50) return;
+  if(slowSum / slowN > 1 / 30 && sharp > .56) sharp = sharp > .8 ? .75 : .55;
+  slowSum = 0; slowN = 0;
+}
+
 function draw(now){
   requestAnimationFrame(draw);
+  pace((now - last) / 1000 || 0);
   var dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
   if(!calm) T += dt;
 
-  var cw = canvas.clientWidth, ch = canvas.clientHeight, dpr = Math.min(window.devicePixelRatio || 1, small ? 1.5 : 2);
+  var cw = canvas.clientWidth, ch = canvas.clientHeight, dpr = Math.min(window.devicePixelRatio || 1, small ? 1.5 : 2) * sharp;
   var W = Math.max(1, Math.round(cw * dpr)), H = Math.max(1, Math.round(ch * dpr));
   if(canvas.width !== W || canvas.height !== H){ canvas.width = W; canvas.height = H; }
   gl.viewport(0, 0, W, H);
