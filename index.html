@@ -6,186 +6,215 @@
 <title>Jinka Product Builder</title>
 <meta name="description" content="Describe a product or upload your requirements spec, and press Build product.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#FBFBFE">
+<meta name="theme-color" content="#05060A">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-/* Jinka demo page. One file, no server, nothing sent anywhere.
-   Look: the factory's own "pulse" UI template (templates/web-pulse) as the car pool product wears it:
-   violet-white page, pale lavender cards with big round corners, white controls, bold Inter headings,
-   pill buttons, and the indigo-to-fuchsia gradient on the main button and the feature panel.
-   Colour values, corner sizes, shadows and gradients are copied from that template and that product.
-   Layout: one column; the form view and the progress view swap in place. Light theme only, by choice. */
+/* Jinka demo page, 3D version. One file, no server, no library, nothing sent anywhere.
+   The whole page sits on one live 3D scene (the <canvas id="scene">, drawn with the browser's
+   own WebGL). Thousands of points of light take the shape of what is being built and re-form
+   at every stage. The words and the form float over it on glass panels.
+   Colours and fonts follow the Jinka deck: near-black, amber, gold, mint, violet; Space Grotesk + Inter.
+   If the browser has no WebGL the page still works on a plain dark background (class "no3d").
+   Dark theme only, by choice. */
 :root{
-  color-scheme:light;
-  --canvas:#FBFBFE; --card:#F1EFF6; --white:#FFFFFF; --hairline:#EAEAF4; --hairline-soft:#F1F1F9; --border:#DCDCE5; --track:#E5E2EF;
-  --fg:#17172B; --muted:#6C6C85; --subtle:#9E9EB5;
-  --brand-50:#EEF2FF; --brand-100:#E0E7FF; --brand-200:#C7D2FE; --brand-300:#A5B4FC; --brand-500:#6366F1; --brand-600:#4F46E5; --brand-700:#4338CA; --brand-900:#312E81;
-  --fuchsia-300:#F0ABFC; --fuchsia-500:#D946EF; --fuchsia-600:#C026D3;
-  --amber-100:#FEF3C7; --amber-700:#B45309; --success-50:#ECFDF5; --success-100:#D1FAE5; --success-600:#059669; --success-700:#047857; --danger-600:#DC2626;
-  --sans:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-  --cta:linear-gradient(135deg,#4F46E5 0%,#7C3AED 55%,#C026D3 100%);
-  --shadow-card:0 1px 2px rgba(79,70,229,.06),0 1px 0 rgba(79,70,229,.03);
-  --shadow-soft:0 2px 10px rgba(79,70,229,.08);
-  --shadow-hover:0 12px 32px -12px rgba(99,102,241,.35),0 4px 12px -4px rgba(217,70,239,.12);
-  --shadow-glow:0 10px 30px -8px rgba(99,102,241,.55),0 6px 18px -6px rgba(217,70,239,.45);
-  --shadow-hero:0 24px 48px -20px rgba(99,102,241,.5),0 12px 28px -12px rgba(217,70,239,.3);
-  --pad:clamp(20px,5vw,64px);
+  color-scheme:dark;
+  --ink:#05060A; --text:#EEF0F6; --muted:#A3AABD; --dim:#737A8E;
+  --amber:#FF7A1A; --gold:#FFB547; --mint:#3EE6C1; --violet:#8B7BFF;
+  --line:rgba(255,255,255,.11); --line2:rgba(255,255,255,.065);
+  --glass:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.022));
+  --head:"Space Grotesk",Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
-html,body{height:100%}
-body{background:var(--canvas);color:var(--fg);font:15px/1.6 var(--sans);font-feature-settings:"cv02","cv03","cv04","cv11";-webkit-font-smoothing:antialiased;overflow-x:hidden;display:flex;flex-direction:column}
-::selection{background:var(--brand-100);color:var(--brand-900)}
-a{color:inherit}
-.wrap{max-width:1240px;margin:0 auto;padding:0 var(--pad);width:100%}
+html{-webkit-text-size-adjust:100%}
+body{min-height:100vh;display:flex;flex-direction:column;background:var(--ink);color:var(--text);
+  font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+#scene{position:fixed;left:0;top:0;width:100%;height:100%;display:block;z-index:0;pointer-events:none}
+.no3d #scene{display:none}
+.no3d body{background:
+  radial-gradient(900px 620px at 74% 40%,rgba(255,122,26,.17),transparent 62%),
+  radial-gradient(700px 520px at 16% 86%,rgba(139,123,255,.13),transparent 60%),var(--ink)}
+.site-header,main,footer{position:relative;z-index:1}
+.wrap{width:100%;max-width:1240px;margin:0 auto;padding:0 32px}
+main{flex:1;display:flex;flex-direction:column}
+section{flex:1;display:flex;flex-direction:column;scroll-margin-top:100vh}
+button{font-family:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 
-/* small bold capitals above a heading */
-.eyebrow{display:flex;align-items:center;gap:8px;font:700 11px/1.4 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--brand-600)}
-/* rounded status badge */
-.badge{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;border-radius:999px;padding:5px 12px;font-size:11px;font-weight:700;background:var(--white);color:var(--muted);box-shadow:inset 0 0 0 1px var(--border);font-variant-numeric:tabular-nums}
-.badge.live{background:var(--brand-100);color:var(--brand-700);box-shadow:inset 0 0 0 1px rgba(99,102,241,.25)}
-.badge.amber{background:var(--amber-100);color:var(--amber-700);box-shadow:inset 0 0 0 1px rgba(245,158,11,.3)}
-/* pale lavender card with big round corners */
-.card{background:var(--card);border:1px solid var(--hairline);border-radius:20px;box-shadow:var(--shadow-card)}
-/* the gradient feature panel: slow-moving indigo to fuchsia, dot grid, soft pink glow */
-.hero{position:relative;overflow:hidden;border-radius:24px;color:#fff;box-shadow:var(--shadow-hero);background-image:linear-gradient(120deg,#312E81 0%,#4338CA 30%,#4F46E5 50%,#7C3AED 72%,#A21CAF 100%);background-size:200% 200%;animation:heroPan 14s ease-in-out infinite alternate}
-@keyframes heroPan{from{background-position:0% 50%}to{background-position:100% 50%}}
-.hero::before{content:"";position:absolute;top:0;bottom:0;right:0;width:55%;opacity:.7;background-image:radial-gradient(rgba(255,255,255,.14) 1.2px,transparent 1.2px);background-size:16px 16px;pointer-events:none}
-.hero::after{content:"";position:absolute;inset:0;background:radial-gradient(640px circle at 70% 25%,rgba(232,121,249,.28),transparent 42%);pointer-events:none}
-.hero>*{position:relative;z-index:1}
-.hero .eyebrow{font-size:10.5px;letter-spacing:.18em;color:rgba(224,231,255,.9)}
-.pulse{flex:none;width:7px;height:7px;border-radius:50%;background:var(--fuchsia-300);animation:pulseDot 1.6s ease-in-out infinite}
-@keyframes pulseDot{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.4);opacity:.5}}
-#building:has(.dot.still) .pulse{animation:none}  /* the run is over: the small dot rests */
+/* ---------- top bar */
+.site-header .wrap{display:flex;align-items:center;justify-content:space-between;height:66px}
+.brand{display:flex;align-items:center;gap:11px;font:700 19px/1 var(--head);letter-spacing:-.02em}
+.mark{width:26px;height:26px;border-radius:8px;
+  background:conic-gradient(from 210deg,var(--amber),var(--gold),var(--mint),var(--violet),var(--amber));
+  box-shadow:0 0 26px rgba(255,122,26,.6)}
+.badge{display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 13px;border-radius:999px;
+  border:1px solid var(--line);background:rgba(255,255,255,.045);font:600 12px/1 Inter,sans-serif;
+  letter-spacing:.03em;color:var(--text);white-space:nowrap}
+.badge.amber{color:var(--gold);border-color:rgba(255,181,71,.42);background:rgba(255,122,26,.10);
+  letter-spacing:.16em;text-transform:uppercase;font-size:11px}
+.badge.live{color:var(--mint);border-color:rgba(62,230,193,.36);background:rgba(62,230,193,.08)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mint);animation:ping 1.6s ease-out infinite}
+.dot.still{animation:none}
+#clock{font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:.04em}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(62,230,193,.65)}100%{box-shadow:0 0 0 10px rgba(62,230,193,0)}}
 
-/* top bar: stays in place, lightly see-through */
-.site-header{position:sticky;top:0;z-index:20;background:rgba(251,251,254,.8);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--hairline)}
-.site-header .wrap{display:flex;align-items:center;justify-content:space-between;height:68px}
-.brand{display:flex;align-items:center;gap:11px;font:800 19px/1 var(--sans);letter-spacing:-.02em}
-.glyph{display:grid;place-items:center;width:40px;height:40px;border-radius:16px;background-image:var(--cta);color:#fff;font:800 12.5px/1 var(--sans);letter-spacing:-.01em;box-shadow:var(--shadow-soft)}
+/* ---------- shared pieces */
+.eyebrow{font:600 12px/1 Inter,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:var(--amber)}
+h1{font:700 clamp(44px,5.6vw,78px)/.96 var(--head);letter-spacing:-.045em;margin:16px 0 18px;text-wrap:balance}
+h1 i{font-style:normal;color:var(--gold);
+  background:linear-gradient(100deg,var(--amber),var(--gold) 58%,#FFE6B0);-webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;filter:drop-shadow(0 0 30px rgba(255,122,26,.38))}
+.lead{color:var(--muted);font-size:17.5px;max-width:31em}
+.glass{background:var(--glass);border:1px solid var(--line);border-radius:20px;
+  box-shadow:0 40px 90px -40px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.10);
+  -webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%)}
+.no3d .glass{background:rgba(16,19,27,.9)}
+.button{display:inline-flex;align-items:center;justify-content:center;gap:10px;font:700 16px/1 var(--head);
+  letter-spacing:-.01em;color:#1B0E02;background:linear-gradient(135deg,#FF7A1A,#FFB547);border:0;border-radius:14px;
+  padding:0 26px;height:52px;cursor:pointer;white-space:nowrap;
+  box-shadow:0 14px 44px -10px rgba(255,122,26,.8),inset 0 1px 0 rgba(255,255,255,.55);
+  transition:transform .15s,box-shadow .2s,filter .2s}
+.button:hover{transform:translateY(-2px);filter:brightness(1.08);
+  box-shadow:0 22px 60px -10px rgba(255,122,26,.95),inset 0 1px 0 rgba(255,255,255,.55)}
+.button:active{transform:translateY(0)}
+.button.secondary{color:var(--text);background:rgba(255,255,255,.06);border:1px solid var(--line);box-shadow:none;
+  font-weight:600;font-size:14px;height:44px;padding:0 18px}
+.button.secondary:hover{background:rgba(255,255,255,.11);box-shadow:none;filter:none}
+/* the window the 3D form shows through; the scene follows it around the page */
+.spot{min-height:260px}
 
-/* page body */
-main{flex:1 0 auto;padding:56px 0 76px}
-section{animation:pageEnter .45s ease-out;scroll-margin-top:100vh}  /* a jump to #start or #building lands at the top of the page */
-@keyframes pageEnter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-h1,h2{font-weight:800;letter-spacing:-.035em;text-wrap:balance}
-h1{font-size:clamp(40px,6.4vw,78px);line-height:1.03;margin-top:12px}
-/* the last word of a heading wears the gradient */
-h1 i{font-style:normal;background-image:linear-gradient(90deg,#4F46E5,#C026D3);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.04em}
-p.lead{font-size:16.5px;line-height:1.7;color:var(--muted);max-width:540px;margin:18px 0 38px}
+/* ---------- view 1: build a product */
+.split{display:grid;grid-template-columns:minmax(0,548px) minmax(0,1fr);gap:28px;align-items:stretch;
+  padding-top:14px;padding-bottom:30px;flex:1}
+.pitch{display:flex;flex-direction:column;justify-content:center}
+.side{display:flex;flex-direction:column;min-height:480px}
+.side .spot{flex:1}
+.form{margin-top:24px;padding:20px}
+.tabs{display:inline-flex;padding:4px;border-radius:12px;background:rgba(0,0,0,.38);border:1px solid var(--line2);margin-bottom:16px}
+.tabs button{font:600 14px/1 Inter,sans-serif;color:var(--muted);background:none;border:0;border-radius:9px;padding:10px 16px;cursor:pointer}
+.tabs button.on{color:var(--text);background:rgba(255,255,255,.11);box-shadow:inset 0 1px 0 rgba(255,255,255,.13)}
+label.l{display:block;font:600 11px/1 Inter,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);margin-bottom:9px}
+textarea,input[type=text]{width:100%;font:inherit;font-size:15px;color:var(--text);background:rgba(3,4,8,.6);
+  border:1px solid var(--line);border-radius:13px;padding:13px 15px;outline:none;transition:border-color .2s,box-shadow .2s}
+textarea{min-height:104px;resize:vertical;line-height:1.55;display:block}
+input[type=text]{height:52px;padding-top:0;padding-bottom:0}
+::placeholder{color:#7C8398;opacity:1}
+textarea:focus,input[type=text]:focus{border-color:rgba(255,181,71,.75);
+  box-shadow:0 0 0 4px rgba(255,122,26,.16),0 0 44px -6px rgba(255,122,26,.4)}
+.examples{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px;align-items:center}
+.examples button{font:500 12.5px/1 Inter,sans-serif;color:var(--gold);background:rgba(255,181,71,.07);
+  border:1px solid rgba(255,181,71,.26);border-radius:999px;padding:8px 12px;cursor:pointer;transition:background .2s}
+.examples button:hover{background:rgba(255,181,71,.17)}
+.examples .hint{font-size:12.5px;color:var(--dim)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end;margin-top:16px}
+.err{color:#FF9A9A;font-size:13.5px;margin-top:11px}
+.err:empty{display:none}
+.gets{padding-top:6px}
+.gets ul{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}
+.gets li{position:relative;font:500 13px/1 Inter,sans-serif;color:var(--text);padding:9px 14px 9px 30px;border-radius:999px;
+  border:1px solid var(--line);background:rgba(12,14,22,.6)}
+.gets li::before{content:"";position:absolute;left:13px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;
+  background:var(--mint);box-shadow:0 0 10px var(--mint)}
 
-/* view 1: the form card on the left, what comes back on the right */
-.build{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:22px;align-items:start}
-.form{padding:24px 26px 26px}
-.tabs{display:inline-flex;gap:4px;height:44px;padding:4px;border-radius:999px;background:var(--track);margin-bottom:22px;max-width:100%}
-.tabs button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;white-space:nowrap;padding:0 17px;border-radius:999px;font-size:14px;font-weight:600;color:var(--muted);transition:background-color .2s,color .2s,box-shadow .2s}
-.tabs button:hover{color:var(--fg)}
-.tabs button.on{background:var(--white);color:var(--brand-700);box-shadow:var(--shadow-soft)}
-label.l{display:block;font:700 12.5px/1.4 var(--sans);color:var(--fg);margin-bottom:7px}
-input[type=text],textarea{width:100%;font:inherit;font-size:14.5px;color:var(--fg);background:var(--white);border:2px solid var(--border);border-radius:16px;padding:0 15px;outline:none;transition:border-color .2s,box-shadow .2s}
-input[type=text]{height:48px}
-textarea{display:block;min-height:200px;padding:13px 15px;resize:vertical;font-size:15.5px;line-height:1.6}
-input[type=text]:focus,textarea:focus{border-color:var(--brand-500);box-shadow:0 0 0 3px var(--brand-100)}
-::placeholder{color:#8585A0;opacity:1}
-.field{margin-top:22px}
-.examples{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
-.examples button{all:unset;box-sizing:border-box;cursor:pointer;border-radius:999px;padding:6px 13px;font-size:11.5px;font-weight:700;background:var(--white);color:var(--brand-700);box-shadow:inset 0 0 0 1px var(--brand-200);transition:background-color .2s,box-shadow .2s,transform .15s}
-.examples button:hover{background:var(--brand-50);box-shadow:inset 0 0 0 1px var(--brand-300)}
-.examples button:active{transform:scale(.95)}
-.examples button.solid{display:inline-flex;align-items:center;height:38px;padding:0 16px;font-size:12px;color:var(--fg);box-shadow:inset 0 0 0 2px var(--border)}
-.examples button.solid:hover{background:var(--brand-50);box-shadow:inset 0 0 0 2px var(--brand-300)}
-.examples .hint{color:var(--muted);font-size:12.5px;overflow-wrap:anywhere}
-.go{margin-top:26px}
-.button{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:50px;padding:0 28px;border:0;border-radius:999px;font:700 14.5px/1 var(--sans);cursor:pointer;color:#fff;background-image:linear-gradient(90deg,var(--brand-600),var(--fuchsia-600));box-shadow:var(--shadow-soft);transition:box-shadow .2s,filter .2s,transform .15s,background-color .2s}
-.button::after{content:"\2192";font-size:16px;line-height:1;transition:transform .2s}
-.button:hover{box-shadow:var(--shadow-glow);filter:brightness(1.05)}
-.button:hover::after{transform:translateX(3px)}
-.button:active{transform:scale(.95)}
-.button.secondary{color:var(--fg);background:var(--white);box-shadow:inset 0 0 0 2px var(--border);height:46px;padding:0 22px;font-size:13.5px}
-.button.secondary:hover{background:var(--brand-50);box-shadow:inset 0 0 0 2px var(--brand-300);filter:none}
-.tabs button:focus-visible,.examples button:focus-visible,.button:focus-visible{outline:2px solid var(--brand-500);outline-offset:2px}
-.err{color:var(--danger-600);font-weight:600;margin-top:12px;min-height:22px;font-size:13px}
-.summary{padding:26px 26px 14px}
-.summary ul{list-style:none;margin-top:14px}
-.summary li{display:flex;align-items:center;gap:12px;font-size:17px;font-weight:700;letter-spacing:-.015em;line-height:1.3;padding:14px 0;border-top:1px solid rgba(255,255,255,.16)}
-.summary li::before{content:"";flex:none;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.18) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M6.5 11.3l3 3 6-6.4' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat}
+/* ---------- view 2: product building */
+.build{display:flex;flex-direction:column;flex:1;padding-top:10px;padding-bottom:22px}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap}
+#building h1{font-size:clamp(30px,3.5vw,50px);line-height:1.03;margin:12px 0 0}
+.badges{display:flex;gap:8px;padding-bottom:5px}
+.theatre{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(290px,.7fr);gap:22px;margin-top:10px;flex:1;align-items:center}
+.theatre .spot{align-self:stretch;min-height:338px;position:relative}
+.theatre .spot::before,.theatre .spot::after{content:"";position:absolute;width:20px;height:20px;border:1px solid rgba(255,255,255,.24)}
+.theatre .spot::before{left:0;top:6px;border-right:0;border-bottom:0}
+.theatre .spot::after{right:0;bottom:6px;border-left:0;border-top:0}
+.now{padding:22px 24px;min-height:338px;display:flex;flex-direction:column;justify-content:center}
+.now .eyebrow{display:flex;align-items:center;gap:9px;color:var(--mint)}
+.pulse{width:8px;height:8px;border-radius:50%;background:var(--mint);animation:ping 1.6s ease-out infinite}
+#building:has(.dot.still) .pulse{animation:none}
+.now h2{font:700 25px/1.14 var(--head);letter-spacing:-.03em;margin:13px 0 4px}
+.now p{color:var(--muted);font-size:15px;margin-top:8px}
+.now ul{list-style:none;margin-top:10px}
+.now li{position:relative;padding:10px 0 10px 22px;border-top:1px solid var(--line2);font-size:14.5px;color:#D9DDE8;animation:rise .5s both}
+.now li:nth-child(2){animation-delay:.07s}.now li:nth-child(3){animation-delay:.14s}.now li:nth-child(4){animation-delay:.21s}
+.now li::before{content:"";position:absolute;left:2px;top:18px;width:7px;height:7px;border-radius:50%;
+  background:var(--amber);box-shadow:0 0 10px var(--amber)}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.stations{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px;margin-top:14px}
+.st{position:relative;padding:14px 12px 12px;border-radius:14px;border:1px solid var(--line2);background:rgba(12,14,22,.62);
+  overflow:hidden}
+.st::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:rgba(255,255,255,.09)}
+.st.done::before{background:var(--mint);box-shadow:0 0 14px var(--mint)}
+.st.active{border-color:rgba(255,181,71,.55);background:linear-gradient(180deg,rgba(255,122,26,.19),rgba(255,122,26,.035));
+  box-shadow:0 18px 50px -20px rgba(255,122,26,.8)}
+.st.active::before{background:linear-gradient(90deg,rgba(255,122,26,.5),#FFE6B0,rgba(255,122,26,.5));background-size:200% 100%;
+  animation:sweep 1.3s linear infinite}
+@keyframes sweep{from{background-position:200% 0}to{background-position:0 0}}
+.st .ring{display:none}
+.st .n{font:600 11px/1 var(--mono);letter-spacing:.08em;color:var(--dim)}
+.st.done .n{color:var(--mint)}.st.active .n{color:var(--gold)}
+.st .t{font:600 13px/1.26 var(--head);margin-top:9px;min-height:2.52em;color:var(--text)}
+.st.upcoming .t{color:#8D94A8}
+.st .s{font:600 10px/1 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;margin-top:8px;color:var(--dim)}
+.st.done .s{color:var(--mint)}.st.active .s{color:var(--gold)}
+.brief{margin-top:14px;font-size:14px;line-height:1.55;color:var(--muted);max-width:92ch}
+.brief b{font:600 11px/1 Inter,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);margin-right:10px}
+.foot-row{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:14px;flex-wrap:wrap}
+.foot-row small{color:var(--dim);font-size:13px}
+footer .wrap{padding-top:10px;padding-bottom:16px;color:var(--dim);font-size:13px}
 
-/* view 2: product building */
-.top{display:flex;justify-content:space-between;align-items:flex-end;gap:22px;flex-wrap:wrap;margin-bottom:26px}
-.top h1{font-size:clamp(31px,4.6vw,56px);line-height:1.08;max-width:19ch;overflow-wrap:anywhere}
-.badges{display:flex;gap:8px;flex-wrap:wrap}
-.dot{width:7px;height:7px;border-radius:50%;background:var(--fuchsia-500);animation:pulseDot 1.6s ease-in-out infinite}
-.dot.still{animation:none;background:var(--success-600)}
-.brief{padding:18px 22px 20px;margin-bottom:16px;border-radius:20px;background:var(--card);border:1px solid var(--hairline);box-shadow:var(--shadow-card)}
-.brief b{display:block;font:700 10.5px/1.4 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
-.brief span{font-size:16px;line-height:1.6;font-weight:500;overflow-wrap:anywhere}
-.stations{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px}
-.st{position:relative;padding:14px 14px 14px;min-height:170px;background:var(--card);border:1px solid var(--hairline);border-radius:20px;box-shadow:var(--shadow-card);transition:box-shadow .25s ease-out,transform .25s ease-out,border-color .25s,background-color .25s}
-.st .n{display:grid;place-items:center;width:38px;height:38px;border-radius:14px;background:var(--white);color:var(--muted);font-size:12.5px;font-weight:800;font-variant-numeric:tabular-nums;transition:background-color .25s,color .25s}
-.st .t{font-weight:700;font-size:13px;line-height:1.35;letter-spacing:-.01em;margin-top:18px}
-.st .s{display:inline-block;margin-top:10px;border-radius:999px;padding:3px 10px;font-size:10px;font-weight:700;background:rgba(255,255,255,.75);color:var(--muted)}
-.st .ring{position:absolute;top:26px;right:14px;width:15px;height:15px;border-radius:50%;border:2px solid var(--border)}
-.st.done .n{background:var(--success-100);color:var(--success-700)}
-.st.done .s{background:var(--success-50);color:var(--success-700);box-shadow:inset 0 0 0 1px rgba(16,185,129,.3)}
-.st.done .ring{background:var(--success-600);border-color:var(--success-600)}
-.st.done .ring::after{content:"";position:absolute;left:3.5px;top:1px;width:3px;height:6.5px;border:solid #fff;border-width:0 1.8px 1.8px 0;transform:rotate(45deg)}
-.st.active{background:var(--white);border-color:var(--brand-300);box-shadow:var(--shadow-hover);transform:translateY(-3px)}
-.st.active .n{background-image:var(--cta);color:#fff}
-.st.active .s{background:var(--brand-100);color:var(--brand-700);box-shadow:inset 0 0 0 1px rgba(99,102,241,.25)}
-.st.active .ring{border-color:var(--fuchsia-500);border-top-color:transparent;animation:spin .9s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-.now{margin-top:18px;padding:26px 30px 20px}
-.now h2{font-size:clamp(23px,2.8vw,30px);line-height:1.1;margin-top:9px}
-.now p{color:rgba(255,255,255,.82);font-size:14px;margin-top:8px;max-width:65ch}
-.now ul{list-style:none;margin-top:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 34px;color:rgba(255,255,255,.9);font-size:14px;font-weight:500}
-.now li{display:flex;gap:12px;padding:11px 0;border-top:1px solid rgba(255,255,255,.16)}
-.now li::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;margin-top:.58em;background:var(--fuchsia-300)}
-.foot-row{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;margin-top:24px}
-.foot-row small{color:var(--muted);max-width:560px;font-size:12.5px}
-
-footer{border-top:1px solid var(--hairline);color:var(--muted);font-size:12px;font-weight:500}
-footer .wrap{display:flex;align-items:center;min-height:56px}
-
-@media (max-width:1100px){ .stations{grid-template-columns:repeat(4,minmax(0,1fr))} }
-@media (max-width:900px){ .build{grid-template-columns:1fr} }
-@media (max-width:560px){
-  .site-header .wrap{height:60px}
-  .glyph{width:36px;height:36px;border-radius:14px}
-  main{padding:36px 0 52px}
-  p.lead{margin-bottom:28px}
-  .form{padding:18px 16px 20px}
-  .summary{padding:22px 20px 8px}
-  .summary li{font-size:16px}
-  .go .button,.foot-row .button{width:100%}
-  .brief{padding:16px 18px 18px}
-  .stations{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .st{min-height:150px}
-  .now{padding:22px 20px 12px}
-  .now ul{grid-template-columns:1fr}
+/* ---------- narrow screens */
+@media (max-width:1060px){
+  .theatre{grid-template-columns:1fr;gap:6px}
+  .theatre .spot{min-height:300px}
+  .now{min-height:0}
+  .stations{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (max-width:900px){
+  .wrap{padding:0 20px}
+  .split{display:flex;flex-direction:column;gap:0;padding-top:4px}
+  .pitch,.side{display:contents}
+  .split .spot{order:2;flex:none;height:250px;min-height:0;margin:2px 0}
+  .form{order:3;margin-top:6px}
+  .gets{order:4;padding-top:22px}
+  .lead{font-size:16.5px}
+  .theatre .spot{min-height:270px}
+  .now{min-height:300px;justify-content:flex-start}
+}
+@media (max-width:560px){
+  .row{grid-template-columns:1fr}
+  .row .button{width:100%}
+  .stations{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .st .t{min-height:0}
+  .foot-row .button{width:100%}
+  .now{padding:20px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
 </style>
 </head>
 <body>
 
+<canvas id="scene" aria-hidden="true"></canvas>
+
 <header class="site-header"><div class="wrap">
-  <div class="brand"><span class="glyph" aria-hidden="true">JI</span>Jinka</div>
+  <div class="brand"><span class="mark" aria-hidden="true"></span>Jinka</div>
   <span class="badge amber">Demo</span>
 </div></header>
 
 <main>
-  <div class="wrap">
 
-    <!-- View 1: build a product -->
-    <section id="start">
-      <div class="eyebrow">AI product factory</div>
-      <h1>Build a <i>product.</i></h1>
-      <p class="lead">Describe it in plain words, or upload the requirements spec you already have. Then press Build product.</p>
+  <!-- View 1: build a product -->
+  <section id="start">
+    <div class="wrap split">
+      <div class="pitch">
+        <div class="eyebrow">AI product factory</div>
+        <h1>Build a <i>product.</i></h1>
+        <p class="lead">Describe it in plain words, or upload the requirements spec you already have. Then press Build product.</p>
 
-      <div class="build">
-        <form id="f" class="card form" autocomplete="off" novalidate>
+        <form id="f" class="glass form" autocomplete="off" novalidate>
           <div class="tabs" role="tablist">
             <button type="button" role="tab" id="t-idea" class="on" aria-selected="true">An idea</button>
             <button type="button" role="tab" id="t-spec" aria-selected="false">A full spec</button>
@@ -198,12 +227,17 @@ footer .wrap{display:flex;align-items:center;min-height:56px}
             <input type="file" id="file" accept=".docx,.pdf,.md,.markdown,.txt" hidden>
             <span class="hint" id="fname">Word, PDF, text or Markdown. Or paste it above.</span>
           </div>
-          <div class="field"><label class="l" for="name">Product name (optional)</label><input type="text" id="name" maxlength="80" placeholder="e.g. PhysioFlow"></div>
-          <div class="go"><button class="button" id="gen" type="submit">Build product</button></div>
+          <div class="row">
+            <div class="field"><label class="l" for="name">Product name (optional)</label><input type="text" id="name" maxlength="80" placeholder="e.g. PhysioFlow"></div>
+            <button class="button" id="gen" type="submit">Build product <span aria-hidden="true">→</span></button>
+          </div>
           <div class="err" id="err" role="alert"></div>
         </form>
+      </div>
 
-        <aside class="hero summary">
+      <div class="side">
+        <div class="spot" id="spot-start" aria-hidden="true"></div>
+        <aside class="gets">
           <div class="eyebrow">What you get back</div>
           <ul>
             <li>A web app</li>
@@ -214,32 +248,470 @@ footer .wrap{display:flex;align-items:center;min-height:56px}
           </ul>
         </aside>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <!-- View 2: product building -->
-    <section id="building" hidden>
+  <!-- View 2: product building -->
+  <section id="building" hidden>
+    <div class="wrap build">
       <div class="top">
         <div><div class="eyebrow" id="kick">On the line</div><h1 id="title">Your product is being built</h1></div>
         <div class="badges"><span class="badge live"><span class="dot" id="dot"></span><span id="state">Starting</span></span><span class="badge" id="clock">00:00:00</span></div>
       </div>
-      <div class="brief" id="brief" hidden><b id="briefl">What went in</b><span id="brieft"></span></div>
+      <div class="theatre">
+        <div class="spot" id="spot-build" aria-hidden="true"></div>
+        <div class="glass now" aria-live="polite"><div class="eyebrow"><span class="pulse"></span>Demo run</div><h2 id="nowh">Starting</h2><p id="nowp"></p><ul id="nowl"></ul></div>
+      </div>
       <div class="stations" id="stations"></div>
-      <div class="hero now" aria-live="polite"><div class="eyebrow"><span class="pulse"></span>Demo run</div><h2 id="nowh">Starting</h2><p id="nowp"></p><ul id="nowl"></ul></div>
+      <div class="brief" id="brief" hidden><b id="briefl">What went in</b><span id="brieft"></span></div>
       <div class="foot-row">
         <small>Demo run. It shows the stages a build goes through. Nothing is built from this page.</small>
         <button class="button secondary" id="again" type="button">Build another product</button>
       </div>
-    </section>
+    </div>
+  </section>
 
-  </div>
 </main>
 
 <footer><div class="wrap">© Jinka</div></footer>
 
 <script>
+/* ============================================================================================
+   The 3D scene. Plain WebGL, no library.
+   About 34,000 points of light (16,000 on a phone). Each form (the word Jinka, the product's name,
+   the screens, ...) is a list of positions for those points. To change form, every point flies
+   from its old place to its new one. The page tells the scene what to show with three events:
+     jk:view  {building}          which of the two views is on screen
+     jk:stage {cur, done, name}   which stage the demo run is at
+     jk:pulse                     a keystroke in the form; the points flare
+   ============================================================================================ */
+(function(){
+"use strict";
+var root = document.documentElement, canvas = document.getElementById("scene"), gl = null;
+function off3d(){ root.classList.add("no3d"); }
+try{ gl = canvas.getContext("webgl2", {alpha:false, antialias:false, depth:false, stencil:false, powerPreference:"high-performance"}); }catch(e){}
+if(!gl){ off3d(); return; }
+
+var calm = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+var small = Math.min(window.innerWidth, window.innerHeight) < 620 || (navigator.hardwareConcurrency || 8) < 4;
+var N = small ? 16000 : 34000;
+var DUST = Math.round(N * 0.06), PED = Math.round(N * 0.06), CORE = N - DUST - PED;
+var TAU = Math.PI * 2, FOV = 36 * Math.PI / 180, F = 1 / Math.tan(FOV / 2), D = 7;
+var AMBER = 0, GOLD = 1, MINT = 2, VIOLET = 3, WHITE = 4, DEEP = 5, DUSK = 6;   // the last two are dim: the sides of solid letters
+
+function rng(seed){ return function(){ seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+  var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+  return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+// A point carries x, y, z and one more number that packs its colour and how fast it circles the upright axis.
+function pk(col, orbit){ return col * 10 + (orbit || 0); }
+
+// ---------- building blocks for forms. Each returns {n: how many points it would like, f: where point i goes}
+function seg(ax, ay, az, bx, by, bz){ var L = Math.hypot(bx - ax, by - ay, bz - az);
+  return {n: L * 70, f: function(t){ return [ax + (bx - ax) * t, ay + (by - ay) * t, az + (bz - az) * t]; }}; }
+function path(pts, z){
+  var L = [], tot = 0, i;
+  for(i = 1; i < pts.length; i++){ var d = Math.hypot(pts[i][0] - pts[i-1][0], pts[i][1] - pts[i-1][1]); L.push(d); tot += d; }
+  return {n: tot * 70, f: function(t){
+    var d = t * tot, i = 0; while(i < L.length - 1 && d > L[i]){ d -= L[i]; i++; }
+    var u = L[i] ? d / L[i] : 0;
+    return [pts[i][0] + (pts[i+1][0] - pts[i][0]) * u, pts[i][1] + (pts[i+1][1] - pts[i][1]) * u, z]; }};
+}
+function frame(cx, cy, w, h, z){
+  return path([[cx - w/2, cy + h/2], [cx + w/2, cy + h/2], [cx + w/2, cy - h/2], [cx - w/2, cy - h/2], [cx - w/2, cy + h/2]], z); }
+// a filled block, as a matrix of dots; spare points stack up behind each other, which gives it thickness
+function fill(cx, cy, w, h, z){
+  var g = null;
+  return {n: (w / 0.03) * (h / 0.03), f: function(t, i, n){
+    if(!g){ var s = Math.max(0.021, Math.sqrt(w * h / n)); g = [Math.max(1, Math.round(w / s)), Math.max(1, Math.round(h / s))]; }
+    var cells = g[0] * g[1], c = i % cells, ix = c % g[0], iy = (c / g[0]) | 0, layer = (i / cells) | 0;
+    return [cx - w/2 + (ix + .5) * w / g[0], cy - h/2 + (iy + .5) * h / g[1], z - layer * 0.007]; }};
+}
+// a filled four-cornered sheet anywhere in space (corners a, b, c, d in order)
+function sheet(a, b, c, d){
+  var w = Math.hypot(b[0]-a[0], b[1]-a[1], b[2]-a[2]), h = Math.hypot(d[0]-a[0], d[1]-a[1], d[2]-a[2]), g = null;
+  return {n: (w / 0.045) * (h / 0.045), f: function(t, i, n){
+    if(!g){ var s = Math.max(0.04, Math.sqrt(w * h / n)); g = [Math.max(1, Math.round(w / s)), Math.max(1, Math.round(h / s))]; }
+    var cells = g[0] * g[1], k = i % cells, u = ((k % g[0]) + .5) / g[0], v = (((k / g[0]) | 0) + .5) / g[1], o = [0, 0, 0];
+    for(var j = 0; j < 3; j++) o[j] = (a[j] * (1-u) + b[j] * u) * (1-v) + (d[j] * (1-u) + c[j] * u) * v;
+    return o; }};
+}
+// part of a circle that faces the viewer
+function arc(cx, cy, z, r, a0, a1){
+  return {n: Math.abs(a1 - a0) * r * 70, f: function(t){ var a = a0 + (a1 - a0) * t; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r, z]; }}; }
+// a ring lying flat around the upright axis, then tipped over
+function hoop(cy, r, tx, tz){
+  var cx_ = Math.cos(tx || 0), sx = Math.sin(tx || 0), cz = Math.cos(tz || 0), sz = Math.sin(tz || 0);
+  return {n: TAU * r * 70, f: function(t){
+    var a = t * TAU, x = Math.cos(a) * r, z = Math.sin(a) * r, y1 = -z * sx, z1 = z * cx_;
+    return [x * cz - y1 * sz, cy + x * sz + y1 * cz, z1]; }};
+}
+// an upright ring through both poles, turned by yaw
+function meridian(r, yaw){
+  return {n: TAU * r * 70, f: function(t){ var a = t * TAU; return [Math.cos(a) * r * Math.cos(yaw), Math.sin(a) * r, Math.cos(a) * r * Math.sin(yaw)]; }}; }
+function ball(r){
+  return {n: 4 * Math.PI * r * r * 260, f: function(t, i, n){
+    var y = 1 - 2 * (i + .5) / n, q = Math.sqrt(1 - y * y), a = i * 2.39996323;
+    return [Math.cos(a) * q * r, y * r, Math.sin(a) * q * r]; }};
+}
+function leap(la1, lo1, la2, lo2){   // a hop between two places on the globe
+  function sph(la, lo){ return [Math.cos(la) * Math.cos(lo), Math.sin(la), Math.cos(la) * Math.sin(lo)]; }
+  var a = sph(la1, lo1), b = sph(la2, lo2);
+  return {n: 120, f: function(t){
+    var x = a[0] + (b[0]-a[0]) * t, y = a[1] + (b[1]-a[1]) * t, z = a[2] + (b[2]-a[2]) * t, l = Math.hypot(x, y, z) || 1, h = 1 + 0.34 * Math.sin(Math.PI * t);
+    return [x / l * h, y / l * h, z / l * h]; }};
+}
+// words, read off a hidden 2D canvas and turned into dots; spare points stack behind, so the letters have depth
+function words(str, cx, cy, maxW, maxH, z, chunky){
+  var W = 960, H = 320, c = document.createElement("canvas"); c.width = W; c.height = H;
+  var x = c.getContext("2d", {willReadFrequently: true}), lines = [str], i;
+  if(str.length > 13 && str.indexOf(" ") > 0){
+    var best = -1, mid = str.length / 2;
+    for(i = 0; i < str.length; i++) if(str[i] === " " && (best < 0 || Math.abs(i - mid) < Math.abs(best - mid))) best = i;
+    lines = [str.slice(0, best), str.slice(best + 1)];
+  }
+  var fam = "'Space Grotesk', Inter, system-ui, -apple-system, 'Segoe UI', sans-serif", fs = 200, widest = 1;
+  x.font = "700 " + fs + "px " + fam;
+  lines.forEach(function(l){ widest = Math.max(widest, x.measureText(l).width); });
+  fs = Math.floor(Math.min(fs * (W - 40) / widest, (H - 24) / (lines.length * 1.08)));
+  x.font = "700 " + fs + "px " + fam; x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = "#fff";
+  lines.forEach(function(l, k){ x.fillText(l, W / 2, H / 2 + (k - (lines.length - 1) / 2) * fs * 1.08); });
+  var d = x.getImageData(0, 0, W, H).data, cells = [], x0 = W, x1 = 0, y0 = H, y1 = 0, step = chunky ? 4 : 3, xx, yy;
+  for(yy = 0; yy < H; yy += step) for(xx = 0; xx < W; xx += step) if(d[(yy * W + xx) * 4 + 3] > 110){
+    cells.push(xx, yy); if(xx < x0) x0 = xx; if(xx > x1) x1 = xx; if(yy < y0) y0 = yy; if(yy > y1) y1 = yy; }
+  var n = cells.length / 2;
+  if(!n) return {n: 1, f: function(){ return [cx, cy, z]; }};
+  var k = Math.min(maxW / Math.max(1, x1 - x0), maxH / Math.max(1, y1 - y0)), mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+  return {n: n * 1.6, f: function(t, i){
+    var q = i % n, layer = (i / n) | 0, px = (cells[q * 2] - mx) * k;
+    var face = ((q * 7919) % 100) / 100 < 0.5 + px / maxW ? GOLD : AMBER;
+    return [cx + px, cy - (cells[q * 2 + 1] - my) * k, z - layer * (chunky ? 0.06 : 0.022),
+            chunky && layer >= 6 ? DUSK : chunky && layer >= 3 ? DEEP : chunky && layer === 0 ? GOLD : face]; }};
+}
+function P(prim, col, orbit, boost){ prim.col = col; prim.orbit = orbit || 0; prim.n *= (boost || 1); return prim; }
+function at(prim, s, ox, oy, oz){   // the same piece, smaller and moved
+  return {n: prim.n * s, col: prim.col, orbit: prim.orbit, f: function(t, i, n){
+    var v = prim.f(t, i, n); v[0] = v[0] * s + ox; v[1] = v[1] * s + oy; v[2] = v[2] * s + (oz || 0); return v; }};
+}
+
+// ---------- points that never move: dust in the air and the rings on the floor
+var fixed = new Float32Array((DUST + PED) * 4);
+(function(){
+  var r = rng(11), i, o = 0, rings = [[1.78, .42, AMBER, .07], [2.2, .3, VIOLET, -.05], [1.25, .18, GOLD, .1], [2.75, .1, VIOLET, .03]];
+  for(i = 0; i < DUST; i++, o += 4){
+    fixed[o] = (r() - .5) * 11; fixed[o+1] = -1.0 + r() * 4.4; fixed[o+2] = -6 + r() * 8.6;
+    fixed[o+3] = pk(r() < .5 ? VIOLET : r() < .6 ? AMBER : WHITE, (r() - .5) * .06);
+  }
+  for(i = 0; i < PED; i++, o += 4){
+    var u = r(), k = 0, acc = 0; while(k < rings.length - 1 && u > (acc += rings[k][1])) k++;
+    var a = r() * TAU, rad = rings[k][0] + (k === 1 ? (Math.floor(a * 14) % 2 ? 0 : (r() - .5) * .1) : 0);
+    fixed[o] = Math.cos(a) * rad; fixed[o+1] = -1.14; fixed[o+2] = Math.sin(a) * rad; fixed[o+3] = pk(rings[k][2], rings[k][3]);
+  }
+})();
+
+// Turn a list of pieces into the positions of all N points.
+function make(parts, seed){
+  var out = new Float32Array(N * 4), tot = 0, k = 0, r = rng(seed), i, j, o;
+  for(i = 0; i < parts.length; i++) tot += parts[i].n;
+  for(i = 0; i < parts.length; i++){
+    var p = parts[i], n = i === parts.length - 1 ? CORE - k : Math.min(CORE - k, Math.round(CORE * p.n / tot));
+    for(j = 0; j < n; j++, k++){
+      var v = p.f((j + .5) / n, j, n); o = k * 4;
+      out[o] = v[0] + (r() - .5) * .007; out[o+1] = v[1] + (r() - .5) * .007; out[o+2] = v[2] + (r() - .5) * .007;
+      out[o+3] = pk(v.length > 3 ? v[3] : p.col, p.orbit);
+    }
+  }
+  for(i = CORE - 1; i > 0; i--){   // shuffle, so points cross each other on the way to the next form
+    j = (r() * (i + 1)) | 0; var a = i * 4, b = j * 4, t;
+    for(o = 0; o < 4; o++){ t = out[a + o]; out[a + o] = out[b + o]; out[b + o] = t; }
+  }
+  out.set(fixed, CORE * 4);
+  return out;
+}
+
+// ---------- the forms
+// A laptop and a phone, with a database behind them. Drawn as outlines (the design) or filled in (the built product).
+function devices(solid, s, ox, oy){
+  var p = [], edge = solid ? AMBER : VIOLET, soft = solid ? GOLD : MINT;
+  function add(prim, col, orbit, boost){ p.push(at(P(prim, col, orbit, boost), s, ox, oy)); }
+  function block(cx, cy, w, h, z, col){ add(solid ? fill(cx, cy, w, h, z) : frame(cx, cy, w, h, z), solid ? col : (z > .2 ? MINT : VIOLET), 0, solid ? 1 : 1.5); }
+  // laptop: the screen, then the deck coming towards the viewer
+  add(frame(-0.36, 0.14, 2.0, 1.26, 0), edge, 0, 2.2);
+  var HL = [-1.36, -0.49, 0], HR = [0.64, -0.49, 0], FR = [0.74, -0.6, 0.82], FL = [-1.46, -0.6, 0.82];
+  add(seg(HL[0], HL[1], HL[2], FL[0], FL[1], FL[2]), soft, 0, 1.6); add(seg(FL[0], FL[1], FL[2], FR[0], FR[1], FR[2]), soft, 0, 1.6);
+  add(seg(FR[0], FR[1], FR[2], HR[0], HR[1], HR[2]), soft, 0, 1.6);
+  if(solid) add(sheet([-1.26, -0.5, 0.08], [0.54, -0.5, 0.08], [0.62, -0.58, 0.62], [-1.34, -0.58, 0.62]), VIOLET, 0, .8);
+  block(-0.36, 0.63, 1.84, 0.13, 0.04, GOLD);                       // top bar
+  block(-1.11, 0.02, 0.34, 0.95, 0.04, VIOLET);                     // side menu
+  block(-0.64, 0.33, 0.44, 0.34, 0.10, AMBER); block(-0.14, 0.33, 0.44, 0.34, 0.10, GOLD); block(0.36, 0.33, 0.44, 0.34, 0.10, AMBER);
+  if(solid){ [0.16, 0.28, 0.22, 0.36, 0.27, 0.42, 0.33, 0.46].forEach(function(h, i){ add(fill(-0.78 + i * 0.176, -0.42 + h / 2, 0.11, h, 0.10), MINT); }); }
+  else block(-0.14, -0.17, 1.44, 0.5, 0.10, VIOLET);
+  // phone, standing in front
+  add(frame(1.2, -0.06, 0.64, 1.3, 0.42), edge, 0, 2.2);
+  block(1.2, 0.45, 0.5, 0.11, 0.46, GOLD);
+  block(1.2, 0.24, 0.5, 0.16, 0.46, VIOLET); block(1.2, 0.02, 0.5, 0.16, 0.46, AMBER); block(1.2, -0.20, 0.5, 0.16, 0.46, VIOLET);
+  block(1.2, -0.5, 0.36, 0.11, 0.46, MINT);
+  if(solid){   // the database behind, and the lines that join everything
+    [1.14, 1.0, 0.86].forEach(function(y){ add(at(hoop(y, 0.24), 1, 1.2, 0, -0.55), VIOLET, 0, 1.5); });
+    add(seg(0.96, 1.14, -0.55, 0.96, 0.86, -0.55), VIOLET); add(seg(1.44, 1.14, -0.55, 1.44, 0.86, -0.55), VIOLET);
+    add(seg(1.2, 0.86, -0.55, 1.2, 0.59, 0.42), MINT, 0, .7); add(seg(0.96, 1.0, -0.55, 0.3, 0.77, 0), MINT, 0, .7);
+  }
+  return p;
+}
+function brand(){
+  // the rings turn under the word, never across it
+  return [P(words("Jinka", 0, 0.14, 3.1, 1.3, 0.2, true), GOLD, 0, 1),
+    P(hoop(-0.78, 1.95, .09, .05), VIOLET, .3, 1.2), P(hoop(-0.78, 2.12, -.07, -.06), MINT, -.22, .9)];
+}
+function orb(){
+  return [P(ball(0.94), AMBER, .12, 1.5), P(ball(0.5), GOLD, -.3), P(ball(0.2), WHITE, .5, 3),
+    P(hoop(0, 1.36, .5, .2), MINT, .35, 2), P(hoop(0, 1.62, -.35, -.5), VIOLET, -.22, 2), P(hoop(0, 1.2, 1.2, 0), GOLD, .5, 1.4)];
+}
+function spiral(){
+  var r = rng(5);
+  return [P({n: 9000, f: function(t, i, n){
+      var u = Math.pow((i + .5) / n, .62), rad = 0.12 + 1.6 * u, a = (i % 3) * TAU / 3 + rad * 3.1 + (r() - .5) * .55 * (1 - u * .5);
+      return [Math.cos(a) * rad, (r() - .5) * .2 * (1 - u), Math.sin(a) * rad, i % 9 === 0 ? WHITE : u < .3 ? GOLD : u > .8 ? VIOLET : AMBER]; }}, AMBER, .55),
+    P(ball(0.17), WHITE, .9, 6)];
+}
+function nameForm(name){
+  return [P(words(name, 0, 0.12, 3.15, 1.15, 0.1), GOLD, 0, 1), P(seg(-0.9, -0.66, 0.1, 0.9, -0.66, 0.1), MINT, 0, 3),
+    P(hoop(0.1, 1.82, .22, .1), VIOLET, .3, .6), P(hoop(0.1, 1.95, -.3, -.12), AMBER, -.2, .4)];
+}
+function scope(){
+  var p = [P(frame(-0.12, 0, 1.36, 1.84, 0), AMBER, 0, 2), P(fill(-0.4, 0.66, 0.62, 0.12, 0.03), GOLD)];
+  [1.0, 0.86, 0.96, 0.7, 0.9, 0.52].forEach(function(L, i){ var y = 0.4 - i * 0.165; p.push(P(seg(-0.68, y, 0.03, -0.68 + L, y, 0.03), i % 3 === 2 ? VIOLET : AMBER, 0, 1.2)); });
+  [0, .02, .04].forEach(function(e){ p.push(P(arc(0.6, -0.56, 0.3, 0.38 + e, 0, TAU), MINT, 0, 1.2)); });
+  [0, .03, .06].forEach(function(e){ p.push(P(path([[0.42, -0.56 + e], [0.55, -0.69 + e], [0.8, -0.4 + e]], 0.3), MINT, 0, 2)); });
+  return p;
+}
+function secure(){
+  var p = devices(true, 0.56, 0, -0.08), i;
+  for(i = 0; i < 6; i++) p.push(P(meridian(1.42, i * Math.PI / 6), MINT, .22, .9));
+  [-0.9, -0.45, 0, 0.45, 0.9].forEach(function(la){ p.push(P(hoop(1.42 * Math.sin(la), 1.42 * Math.cos(la)), VIOLET, .22, .9)); });
+  p.push(P(hoop(0, 1.66, .16, .1), GOLD, .9, .5));
+  return p;
+}
+function globe(){
+  var p = [P(ball(1.0), AMBER, .2, 2.2), P(hoop(0, 1.0), GOLD, .2, 1.4),
+    P(hoop(0, 1.33, .5, .3), MINT, .6, 1.4), P(hoop(0, 1.52, -.4, .6), VIOLET, -.45, 1.2), P(hoop(0, 1.72, 1.1, -.2), GOLD, .3, .7)];
+  [[.5, .3, -.2, 1.9], [.7, 2.4, .1, 3.9], [-.5, 4.4, .4, 5.9], [.2, 1.1, -.6, 2.9], [-.1, 5.2, .6, .4]].forEach(function(a){
+    p.push(P(leap(a[0], a[1], a[2], a[3]), WHITE, .2, 1.6)); });
+  return p;
+}
+function score(){
+  var p = [], a0 = 1.25 * Math.PI, a1 = -0.25 * Math.PI, i;
+  [1.1, 1.13, 1.16].forEach(function(r){ p.push(P(arc(0, 0, 0, r, a0, a1), AMBER, 0, 1.6)); });
+  for(i = 0; i <= 30; i++){ var a = a0 + (a1 - a0) * i / 30, l = i % 5 === 0 ? .14 : .07;
+    p.push(P(seg(Math.cos(a) * (0.98 - l), Math.sin(a) * (0.98 - l), 0.02, Math.cos(a) * 0.98, Math.sin(a) * 0.98, 0.02), GOLD, 0, 2)); }
+  [0, .035, .07, .105].forEach(function(e){ p.push(P(path([[-0.44, 0.0 + e], [-0.13, -0.32 + e], [0.5, 0.4 + e]], 0.22), MINT, 0, 2.6)); });
+  p.push(P(arc(0, 0, -0.3, 1.46, 0, TAU), VIOLET, 0, .6)); p.push(P(hoop(-0.9, 1.6), VIOLET, .3, .5));
+  return p;
+}
+function finished(name){
+  return devices(true, 0.72, 0, -0.42).concat([P(words(name, 0, 0.98, 2.9, 0.5, 0.1), GOLD, 0, 1.5)]);
+}
+
+// how each form is looked at: turned by yaw, seen from above by pitch; "wave" makes it breathe, "scan" sweeps a light across
+var LOOK = {brand:[0, .1, 0, 0, .36], orb:[0, .16, 1, 0], spiral:[0, .95, 0, 0], name:[0, .06, 0, 0], scope:[.32, .08, 0, 0], design:[-.34, .12, 0, 0],
+  product:[-.38, .14, 0, 0], test:[.3, .1, 0, 1], secure:[0, .18, 0, 0], globe:[0, .2, 0, 0], score:[.18, .04, 0, 0], done:[-.2, .1, 0, 0]};
+var STAGE_FORMS = ["name", "scope", "design", "product", "test", "secure", "globe", "score"];
+var cache = {};
+function form(key, name){
+  var id = key === "test" ? "product" : key; if(key === "name" || key === "done") id += ":" + name;
+  if(cache[id]) return cache[id];
+  var parts = key === "brand" ? brand() : key === "orb" ? orb() : key === "spiral" ? spiral() : key === "name" ? nameForm(name) : key === "scope" ? scope()
+    : key === "design" ? devices(false, 1, -0.03, -0.14) : key === "secure" ? secure() : key === "globe" ? globe()
+    : key === "score" ? score() : key === "done" ? finished(name) : devices(true, 1, -0.03, -0.14);
+  return (cache[id] = make(parts, 3 + Object.keys(cache).length * 17));
+}
+
+// ---------- the drawing programs
+function program(vs, fs){
+  function sh(type, src){ var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if(!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
+  var p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p);
+  if(!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  var u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS), i;
+  for(i = 0; i < n; i++){ var info = gl.getActiveUniform(p, i); u[info.name] = gl.getUniformLocation(p, info.name); }
+  return {p: p, u: u};
+}
+var pts, floor, back;
+try{
+  pts = program("#version 300 es\nprecision highp float;\n" +
+    "layout(location=0) in vec4 aFrom; layout(location=1) in vec4 aTo; layout(location=2) in vec4 aSeed;\n" +
+    "uniform mat4 uPV; uniform mat3 uRot; uniform vec2 uOff;\n" +
+    "uniform float uTime, uMix, uScale, uPx, uPulse, uWave, uScan, uD;\n" +
+    "out vec3 vCol; out float vA;\n" +
+    "vec3 pal(float i){ return i < .5 ? vec3(1.,.46,.09) : i < 1.5 ? vec3(1.,.70,.26) : i < 2.5 ? vec3(.22,.90,.74) : i < 3.5 ? vec3(.52,.45,1.) : i < 4.5 ? vec3(1.,.95,.86) : i < 5.5 ? vec3(.55,.21,.04) : vec3(.19,.15,.48); }\n" +
+    "vec3 place(vec4 v, out float ci){ ci = floor((v.w + 5.) / 10.); float a = (v.w - ci * 10.) * uTime, c = cos(a), s = sin(a);\n" +
+    "  return vec3(v.x * c + v.z * s, v.y, v.z * c - v.x * s); }\n" +
+    "void main(){\n" +
+    "  float ca, cb; vec3 a = place(aFrom, ca), b = place(aTo, cb);\n" +
+    "  float moves = step(.0005, distance(aFrom.xyz, aTo.xyz));\n" +
+    "  float p = clamp((uMix - aSeed.x * .55) / .45, 0., 1.), e = p * p * (3. - 2. * p);\n" +
+    "  float fly = sin(p * 3.14159265) * moves;\n" +
+    "  vec3 dir = normalize(aSeed.yzw - .5 + .0001);\n" +
+    "  vec3 pos = mix(a, b, e) + dir * fly * (.5 + .7 * aSeed.z);\n" +
+    "  float sw = fly * 1.7 * (aSeed.w - .3), sc = cos(sw), ss = sin(sw);\n" +
+    "  pos.xz = vec2(pos.x * sc - pos.z * ss, pos.x * ss + pos.z * sc);\n" +
+    "  float wv = sin(pos.x * 3.1 + uTime * 1.3) * sin(pos.y * 2.7 - uTime * 1.1) * sin(pos.z * 3.3 + uTime * .9);\n" +
+    "  pos += normalize(pos + .0001) * wv * .13 * uWave * (1. - fly) * moves;\n" +
+    "  pos += .006 * vec3(sin(uTime * 1.7 + aSeed.x * 40.), cos(uTime * 1.3 + aSeed.y * 40.), sin(uTime * 1.1 + aSeed.z * 40.)) * (1. + 5. * uPulse);\n" +
+    "  pos += dir * uPulse * .13 * aSeed.x * moves;\n" +
+    "  float band = smoothstep(.24, 0., abs(pos.x - sin(uTime * .9) * 1.75)) * uScan * moves;\n" +
+    "  pos.z += band * .14;\n" +
+    "  vec4 clip = uPV * vec4(uRot * pos * uScale, 1.);\n" +
+    "  clip.xy += uOff * clip.w;\n" +
+    "  gl_Position = clip;\n" +
+    "  float size = (.55 + 1.5 * aSeed.y * aSeed.y) * uPx / max(clip.w, .1);\n" +
+    "  gl_PointSize = max(size * (1. + 1.4 * band + .35 * fly + .4 * uPulse), 1.3);\n" +
+    "  float twinkle = .72 + .28 * sin(uTime * (1. + aSeed.z * 2.) + aSeed.w * 30.);\n" +
+    "  float far = mix(1., .3, smoothstep(1.03, 1.7, clip.w / uD)) * mix(.55, 1., moves);\n" +
+    "  vA = twinkle * far * (.5 + .2 * fly + .8 * band);\n" +
+    "  vCol = mix(mix(pal(ca), pal(cb), e), vec3(1., .94, .82), min(1., .28 * fly + .7 * band + .3 * uPulse));\n" +
+    "}",
+    "#version 300 es\nprecision mediump float;\nin vec3 vCol; in float vA; out vec4 o;\n" +
+    "void main(){ vec2 c = gl_PointCoord - .5; float d = dot(c, c) * 4.; if(d > 1.) discard; float a = 1. - d; o = vec4(vCol * a * a * vA, 1.); }");
+
+  floor = program("#version 300 es\nprecision highp float;\nlayout(location=0) in vec2 aP;\n" +
+    "uniform mat4 uPV; uniform mat3 uRot; uniform vec2 uOff; uniform float uScale;\nout vec2 vP;\n" +
+    "void main(){ vP = aP; vec4 c = uPV * vec4(uRot * vec3(aP.x, -1.16, aP.y) * uScale, 1.); c.xy += uOff * c.w; gl_Position = c; }",
+    "#version 300 es\nprecision highp float;\nin vec2 vP; uniform float uRipple; out vec4 o;\n" +
+    "void main(){\n" +
+    "  vec2 q = vP * 2., fw = fwidth(q), g = abs(fract(q - .5) - .5) / fw;\n" +
+    "  float line = (1. - min(min(g.x, g.y), 1.)) * (1. - smoothstep(.25, .9, max(fw.x, fw.y)));\n" +
+    "  float r = length(vP), fade = exp(-r * .42);\n" +
+    "  float rip = smoothstep(.2, 0., abs(r - uRipple)) * clamp(1. - uRipple / 8., 0., 1.);\n" +
+    "  vec3 col = mix(vec3(1., .48, .1), vec3(.55, .48, 1.), smoothstep(.8, 4.5, r));\n" +
+    "  o = vec4(col * (line * .34 * fade + rip * .5 + exp(-r * r * .5) * .09), 1.);\n" +
+    "}");
+
+  back = program("#version 300 es\nprecision highp float;\nlayout(location=0) in vec2 aP; out vec2 vU;\nvoid main(){ vU = aP; gl_Position = vec4(aP, 0., 1.); }",
+    "#version 300 es\nprecision highp float;\nin vec2 vU; uniform vec2 uOff; uniform float uAspect, uPulse; out vec4 o;\n" +
+    "void main(){\n" +
+    "  vec2 p = vU - uOff; p.x *= uAspect;\n" +
+    "  vec3 c = vec3(.020, .023, .038);\n" +
+    "  c += vec3(1., .45, .1) * (.085 + .05 * uPulse) * exp(-dot(p, p) * 1.9);\n" +
+    "  vec2 a = p - vec2(.75, .5), b = p + vec2(.85, .35);\n" +
+    "  c += vec3(.5, .42, 1.) * .055 * exp(-dot(a, a) * 1.5) + vec3(.2, .9, .72) * .03 * exp(-dot(b, b) * 1.7);\n" +
+    "  c *= mix(.5, 1., smoothstep(1.75, .35, length(vU)));\n" +
+    "  c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5) / 255.;\n" +
+    "  o = vec4(c, 1.);\n" +
+    "}");
+}catch(e){ off3d(); if(window.console) console.warn("3D scene off:", e.message); return; }
+
+// ---------- buffers
+var seeds = new Float32Array(N * 4), rs = rng(23), i;
+for(i = 0; i < N * 4; i++) seeds[i] = rs();
+var scatter = new Float32Array(N * 4);   // where the points start from when the page opens
+for(i = 0; i < N; i++){ var a1 = rs() * TAU, y1 = rs() * 2 - 1, q1 = Math.sqrt(1 - y1 * y1), r1 = 2.2 + rs() * 2.6;
+  scatter[i*4] = Math.cos(a1) * q1 * r1; scatter[i*4+1] = y1 * r1; scatter[i*4+2] = Math.sin(a1) * q1 * r1; scatter[i*4+3] = pk(rs() < .5 ? AMBER : VIOLET, 0); }
+scatter.set(fixed, CORE * 4);
+
+var vaoP = gl.createVertexArray(), bufFrom = gl.createBuffer(), bufTo = gl.createBuffer(), bufSeed = gl.createBuffer();
+gl.bindVertexArray(vaoP);
+[[bufFrom, 0, scatter, gl.DYNAMIC_DRAW], [bufTo, 1, scatter, gl.DYNAMIC_DRAW], [bufSeed, 2, seeds, gl.STATIC_DRAW]].forEach(function(b){
+  gl.bindBuffer(gl.ARRAY_BUFFER, b[0]); gl.bufferData(gl.ARRAY_BUFFER, b[2], b[3]);
+  gl.enableVertexAttribArray(b[1]); gl.vertexAttribPointer(b[1], 4, gl.FLOAT, false, 0, 0); });
+function quad(data){ var v = gl.createVertexArray(), b = gl.createBuffer(); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, b);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); return v; }
+var vaoBack = quad([-1, -1, 3, -1, -1, 3]), vaoFloor = quad([-18, -18, 18, -18, -18, 18, -18, 18, 18, -18, 18, 18]);
+gl.bindVertexArray(null);
+
+// ---------- what is on show
+var T = 0, last = 0, mix = 1, morphing = false, pulse = 0, ripple = 9, wave = 1, scan = 0;
+var yaw = 0, pitch = .16, lookNow = LOOK.orb, offX = 0, offY = 0, scale = 1, placed = false, mx = 0, my = 0, sx = 0, sy = 0;
+var curId = "", curData = null, building = false, idleAt = Infinity, idleIx = 0, IDLE = ["brand", "product", "brand", "globe"];
+var fontReady = false;   // the brand name is drawn with the page's own heading font, so wait for that font
+function home(){ return fontReady ? "brand" : "orb"; }
+function fontIn(){ if(fontReady) return; fontReady = true; if(!building && curId === "orb"){ show("brand"); idleIx = 0; idleAt = T + 11; } }
+var spotA = document.getElementById("spot-start"), spotB = document.getElementById("spot-build");
+
+function show(key, name){
+  var id = key + (key === "name" || key === "done" ? ":" + name : "");
+  if(id === curId) return;
+  var data; try{ data = form(key, name || "Your product"); }catch(e){ return; }
+  curId = id; lookNow = LOOK[key] || LOOK.orb;
+  if(data === curData) return;                    // same form, only the angle and the effects change
+  gl.bindBuffer(gl.ARRAY_BUFFER, bufFrom); gl.bufferData(gl.ARRAY_BUFFER, curData || scatter, gl.DYNAMIC_DRAW);
+  gl.bindBuffer(gl.ARRAY_BUFFER, bufTo); gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
+  curData = data; mix = calm ? 1 : 0; morphing = !calm;
+}
+window.addEventListener("jk:view", function(e){
+  building = !!(e.detail && e.detail.building);
+  if(!building){ idleIx = 0; idleAt = T + 11; show(home()); }
+});
+window.addEventListener("jk:stage", function(e){
+  var d = e.detail || {}, name = String(d.name || "Your product").replace(/\s+/g, " ").trim();
+  if(name.length > 30) name = name.slice(0, 29).replace(/\s+\S*$/, "") + "…";
+  if(d.done){ show("done", name); pulse = 1.2; ripple = 0; }
+  else if(d.cur < 0) { show("spiral"); pulse = 1; ripple = 0; }
+  else show(STAGE_FORMS[d.cur] || "orb", name);
+});
+window.addEventListener("jk:pulse", function(){ pulse = Math.min(1.2, pulse + .4); });
+window.addEventListener("pointermove", function(e){ mx = e.clientX / window.innerWidth * 2 - 1; my = e.clientY / window.innerHeight * 2 - 1; }, {passive: true});
+canvas.addEventListener("webglcontextlost", function(e){ e.preventDefault(); off3d(); });
+if(document.fonts && document.fonts.load) document.fonts.load("700 80px 'Space Grotesk'").then(fontIn, fontIn); else fontIn();
+setTimeout(fontIn, 2500);   // no font after a moment: write it with whatever font the device has
+
+function draw(now){
+  requestAnimationFrame(draw);
+  var dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
+  if(!calm) T += dt;
+
+  var cw = canvas.clientWidth, ch = canvas.clientHeight, dpr = Math.min(window.devicePixelRatio || 1, small ? 1.5 : 2);
+  var W = Math.max(1, Math.round(cw * dpr)), H = Math.max(1, Math.round(ch * dpr));
+  if(canvas.width !== W || canvas.height !== H){ canvas.width = W; canvas.height = H; }
+  gl.viewport(0, 0, W, H);
+
+  // follow the window in the page that the form shows through
+  var el = building ? spotB : spotA, r = el.getBoundingClientRect();
+  if(r.width > 10 && r.height > 10 && cw > 0 && ch > 0){
+    var tx = (r.left + r.width / 2) / cw * 2 - 1, ty = 1 - (r.top + r.height / 2) / ch * 2;
+    var ts = Math.min(r.width / 3.6, r.height / 2.5) / (ch * .5 * F / D), k = placed ? 1 - Math.exp(-dt * 7) : 1;
+    offX += (tx - offX) * k; offY += (ty - offY) * k; scale += (ts - scale) * k; placed = true;
+  }
+
+  if(morphing){ mix += dt / 2.7; if(mix >= 1){ mix = 1; morphing = false; pulse = Math.max(pulse, .55); ripple = 0; } }
+  if(!building && !morphing && !calm && T > idleAt){ idleIx = (idleIx + 1) % IDLE.length; show(IDLE[idleIx]); idleAt = T + (IDLE[idleIx] === "brand" ? 11 : 6.5); }
+  pulse *= Math.exp(-dt * 2.2); ripple = Math.min(9, ripple + dt * 3.2);
+  var e = 1 - Math.exp(-dt * 2.5);
+  wave += (lookNow[2] - wave) * e; scan += (lookNow[3] - scan) * e;
+  sx += (mx - sx) * (1 - Math.exp(-dt * 3)); sy += (my - sy) * (1 - Math.exp(-dt * 3));
+  yaw += (lookNow[0] + (lookNow[4] || .2) * Math.sin(T * .42) + sx * .28 - yaw) * e;
+  pitch += (lookNow[1] + sy * .12 - pitch) * e;
+
+  var c = Math.cos(yaw), s = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+  var rot = [c, sp * s, -cp * s, 0, cp, sp, s, -sp * c, cp * c];
+  var near = .1, far = 100, p10 = (far + near) / (near - far), p14 = 2 * far * near / (near - far);
+  var pv = [F / (W / H), 0, 0, 0, 0, F, 0, 0, 0, 0, p10, -1, 0, 0, -D * p10 + p14, D];
+
+  gl.disable(gl.BLEND);
+  gl.useProgram(back.p); gl.uniform2f(back.u.uOff, offX, offY); gl.uniform1f(back.u.uAspect, W / H); gl.uniform1f(back.u.uPulse, pulse);
+  gl.bindVertexArray(vaoBack); gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+  gl.useProgram(floor.p); gl.uniformMatrix4fv(floor.u.uPV, false, pv); gl.uniformMatrix3fv(floor.u.uRot, false, rot);
+  gl.uniform2f(floor.u.uOff, offX, offY); gl.uniform1f(floor.u.uScale, scale); gl.uniform1f(floor.u.uRipple, ripple);
+  gl.bindVertexArray(vaoFloor); gl.drawArrays(gl.TRIANGLES, 0, 6);
+
+  gl.useProgram(pts.p); gl.uniformMatrix4fv(pts.u.uPV, false, pv); gl.uniformMatrix3fv(pts.u.uRot, false, rot);
+  gl.uniform2f(pts.u.uOff, offX, offY); gl.uniform1f(pts.u.uTime, T); gl.uniform1f(pts.u.uMix, mix); gl.uniform1f(pts.u.uScale, scale);
+  gl.uniform1f(pts.u.uPx, .0185 * scale * H * .5 * F); gl.uniform1f(pts.u.uPulse, pulse); gl.uniform1f(pts.u.uWave, wave);
+  gl.uniform1f(pts.u.uScan, scan); gl.uniform1f(pts.u.uD, D);
+  gl.bindVertexArray(vaoP); gl.drawArrays(gl.POINTS, 0, N);
+}
+setTimeout(function(){ if(!curId) show(home()); }, 500);   // in case the page never says which view is up
+requestAnimationFrame(draw);
+})();
+</script>
+
+<script>
 (function(){
   var $ = function(id){ return document.getElementById(id); };
   var STORE = "jk_demo_run";
+  // tells the 3D scene what is going on; the page works the same if nothing is listening
+  function tell(what, d){ try{ window.dispatchEvent(new CustomEvent("jk:" + what, {detail: d || {}})); }catch(e){} }
 
   // The eight stages a build goes through, and what each one does.
   var STAGES = [
@@ -268,9 +740,11 @@ footer .wrap{display:flex;align-items:center;min-height:56px}
   ];
   examples.forEach(function(e){
     var b = document.createElement("button"); b.type = "button"; b.textContent = "Try: " + e[0];
-    b.addEventListener("click", function(){ $("idea").value = e[1]; $("idea").focus(); err(""); });
+    b.addEventListener("click", function(){ $("idea").value = e[1]; $("idea").focus(); err(""); tell("pulse"); });
     $("ex").appendChild(b);
   });
+  $("idea").addEventListener("input", function(){ tell("pulse"); });
+  $("name").addEventListener("input", function(){ tell("pulse"); });
 
   var kind = "idea", kept = {idea:"", spec:""}, attached = null;
   var hint = {idea: $("idea").getAttribute("placeholder"),
@@ -320,7 +794,7 @@ footer .wrap{display:flex;align-items:center;min-height:56px}
   function clock(s){ s = Math.max(0, Math.floor(s)); var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
     return [h, m, x].map(function(v){ return (v < 10 ? "0" : "") + v; }).join(":"); }
 
-  // The heading: plain words, then the last words in italics, as on the first view.
+  // The heading: plain words, then the last words picked out in colour, as on the first view.
   function heading(lead, last){
     var h = $("title"), i = document.createElement("i");
     h.textContent = lead + " "; i.textContent = last; h.appendChild(i);
@@ -337,6 +811,7 @@ footer .wrap{display:flex;align-items:center;min-height:56px}
     var key = done ? "done" : String(cur);
     if(key === drawn) return;   // redraw only when the stage changes
     drawn = key;
+    tell("stage", {cur: cur, done: done, name: who});
 
     $("kick").textContent = done ? "Demo run complete" : "On the line";
     if(done) heading(who + " has been through", "every stage.");
@@ -376,6 +851,7 @@ footer .wrap{display:flex;align-items:center;min-height:56px}
   function route(){
     var building = location.hash === "#building" && !!run;
     $("start").hidden = building; $("building").hidden = !building;
+    tell("view", {building: building});
     clearInterval(timer); timer = null;
     if(building){ drawn = ""; render(); if((Date.now() - run.started) / 1000 < END) timer = setInterval(render, 500); }
     window.scrollTo(0, 0);
