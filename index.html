@@ -32,8 +32,9 @@
 html{-webkit-text-size-adjust:100%}
 body{min-height:100vh;display:flex;flex-direction:column;background:var(--ink);color:var(--text);
   font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
-#scene{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;display:block;z-index:0;pointer-events:none}
-.no3d #scene{display:none}
+#stage{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;overflow:hidden;z-index:0;pointer-events:none}
+#scene{position:absolute;left:0;bottom:0;width:100%;height:100%;display:block}
+.no3d #stage{display:none}
 .no3d body{background:
   radial-gradient(900px 620px at 74% 40%,rgba(255,122,26,.17),transparent 62%),
   radial-gradient(700px 520px at 16% 86%,rgba(139,123,255,.13),transparent 60%),var(--ink)}
@@ -206,7 +207,7 @@ footer .wrap{padding-top:10px;padding-bottom:16px;color:var(--dim);font-size:13p
 </head>
 <body>
 
-<canvas id="scene" aria-hidden="true"></canvas>
+<div id="stage" aria-hidden="true"><canvas id="scene"></canvas></div>
 
 <header class="site-header"><div class="wrap">
   <div class="brand"><span class="mark" aria-hidden="true"></span>Jinka</div>
@@ -296,7 +297,7 @@ footer .wrap{padding-top:10px;padding-bottom:16px;color:var(--dim);font-size:13p
    ============================================================================================ */
 (function(){
 "use strict";
-var root = document.documentElement, canvas = document.getElementById("scene"), gl = null;
+var root = document.documentElement, canvas = document.getElementById("scene"), stage = document.getElementById("stage"), gl = null;
 function off3d(){ root.classList.add("no3d"); }
 try{ gl = canvas.getContext("webgl2", {alpha:false, antialias:false, depth:false, stencil:false, powerPreference:"high-performance"}); }catch(e){}
 if(!gl){ off3d(); return; }
@@ -664,8 +665,10 @@ canvas.addEventListener("webglcontextrestored", function(){ window.location.relo
 if(document.fonts && document.fonts.load) document.fonts.load("700 80px 'Space Grotesk'").then(fontIn, fontIn); else fontIn();
 setTimeout(fontIn, 2500);   // no font after a moment: write it with whatever font the device has
 
-// a slow device gets a softer picture rather than a jerky one: the sharpness steps down, once or twice, and stays there
-var sharp = 1, seen = 0, slowSum = 0, slowN = 0;
+// A slow device gets a softer picture rather than a jerky one: the sharpness steps down, once or twice, and stays there.
+// The drawing area itself keeps its size (changing it mid-run is not safe in every browser): the softer picture is
+// drawn into its bottom-left corner and the area is stretched so that corner fills the screen.
+var sharp = 1, sharpSet = 1, seen = 0, slowSum = 0, slowN = 0;
 function pace(gap){
   if(++seen < 40 || gap <= 0 || gap > .25) return;          // not the first moments, and not a pause while the page was hidden
   slowSum += gap;
@@ -680,9 +683,11 @@ function draw(now){
   var dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
   if(!calm) T += dt;
 
-  var cw = canvas.clientWidth, ch = canvas.clientHeight, dpr = Math.min(window.devicePixelRatio || 1, small ? 1.5 : 2) * sharp;
-  var W = Math.max(1, Math.round(cw * dpr)), H = Math.max(1, Math.round(ch * dpr));
-  if(canvas.width !== W || canvas.height !== H){ canvas.width = W; canvas.height = H; }
+  var cw = stage.clientWidth, ch = stage.clientHeight, dpr = Math.min(window.devicePixelRatio || 1, small ? 1.5 : 2);
+  var FW = Math.max(1, Math.round(cw * dpr)), FH = Math.max(1, Math.round(ch * dpr));
+  if(canvas.width !== FW || canvas.height !== FH){ canvas.width = FW; canvas.height = FH; }
+  if(sharp !== sharpSet){ sharpSet = sharp; canvas.style.width = canvas.style.height = (100 / sharp) + "%"; }
+  var W = Math.max(1, Math.round(FW * sharp)), H = Math.max(1, Math.round(FH * sharp));
   gl.viewport(0, 0, W, H);
 
   // follow the window in the page that the form shows through
