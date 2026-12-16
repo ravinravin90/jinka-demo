@@ -8,10 +8,10 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#F2EEE6">
 <link rel="preload" href="assets/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -8 28 28'%3E%3Cpath d='M0 0h4v4H0zM16 0h4v4h-4zM4 4h4v4H4zM12 4h4v4h-4zM8 8h4v4H8z' fill='%23D9381E'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -8 28 28'%3E%3Cpath fill='%23F2AE30' d='M-4-8h28v28H-4z'/%3E%3Cpath d='M0 0h4v4H0zM16 0h4v4h-4zM4 4h4v4H4zM12 4h4v4h-4zM8 8h4v4H8z' fill='%23171512'/%3E%3C/svg%3E">
 <style>
-/* Look copied from www.vishvex.com so this page stands on its own.
-   What each value is and where it came from: notes/style-from-vishvex.md */
+/* Vishvex family look (font, paper, ink, header, footer), with Jinka's own marigold, block deer and photos.
+   Style notes: notes/style-from-vishvex.md. Photo sources and credits: notes/photos.md */
 
 @font-face {
   font-family: 'Bricolage';
@@ -21,9 +21,11 @@
 }
 
 :root {
-  --accent: #D9381E;
-  --accent-deep: #B02A13;
-  --accent-light: #FF8A72;
+  --accent: #F2AE30;        /* Jinka marigold */
+  --accent-deep: #8A5200;   /* marigold for small text */
+  --accent-light: #F6C667;  /* marigold on dark */
+  --vishvex: #D9381E;       /* only the V mark and the deer's heart */
+  --error: #FF9C87;
   --paper: #F2EEE6;
   --panel: #FBF8F2;
   --ink: #171512;
@@ -55,14 +57,15 @@ img, svg { display: block; max-width: 100%; }
 a { color: inherit; }
 h1, h2, h3, p, ul, ol, dl, dd { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 [id] { scroll-margin-top: 84px; }
 
 h1, h2, h3 { font-weight: 700; letter-spacing: -0.03em; line-height: 1.02; text-wrap: balance; }
 h1 { font-size: clamp(2.6rem, 6.4vw, 6rem); letter-spacing: -0.04em; line-height: 0.98; }
 h2 { font-size: clamp(2rem, 3.9vw, 3.6rem); }
 h3 { font-size: 1.35rem; letter-spacing: -0.02em; line-height: 1.15; }
-h1 em { font-style: normal; color: var(--accent); }
+h1 { font-weight: 800; }
+h1 span { display: block; font-weight: 300; letter-spacing: -0.045em; }
 
 .label { font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); margin-bottom: 18px; }
 .lede { font-size: clamp(1.0625rem, 1.35vw, 1.3rem); line-height: 1.5; color: var(--ink-soft); max-width: 34em; }
@@ -73,20 +76,22 @@ h1 em { font-style: normal; color: var(--accent); }
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 12px;
   min-height: 54px; padding: 0 26px;
-  background: var(--accent); color: #fff;
+  background: var(--accent); color: var(--ink);
   font: inherit; font-weight: 600; font-size: 1.0625rem; letter-spacing: -0.01em;
   text-decoration: none; border: 0; border-radius: 6px; cursor: pointer;
   transition: background .2s, transform .2s;
 }
-.btn:hover { background: var(--ink); }
+.btn:hover { background: var(--ink); color: var(--paper); }
+.btn--ink, .on-sun .btn { background: var(--ink); color: var(--paper); }
+.btn--ink:hover, .on-sun .btn:hover { background: var(--panel); color: var(--ink); }
 .btn:active { transform: translateY(1px); }
 .btn .arr { transition: transform .2s; }
 .btn:hover .arr { transform: translateX(4px); }
 .btn--small { min-height: 42px; padding: 0 18px; font-size: 0.9375rem; }
 .on-dark .btn:hover { background: var(--paper); color: var(--ink); }
-.on-dark .btn--line { background: none; box-shadow: inset 0 0 0 1px #8A8377; }
-.on-dark .btn:disabled, .on-dark .btn:disabled:hover { background: none; color: var(--dark-text); box-shadow: inset 0 0 0 1px var(--dark-line); cursor: default; }
-.link { font: inherit; font-weight: 600; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; text-decoration-color: var(--accent); }
+.on-sun .btn--line { background: none; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+.on-sun .btn:disabled, .on-sun .btn:disabled:hover { background: none; color: var(--ink); box-shadow: none; padding: 0; cursor: default; }
+.link { font: inherit; font-weight: 600; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 3px; text-decoration-color: var(--accent); }
 .link:hover { color: var(--accent-deep); }
 
 /* ---------- header */
@@ -94,11 +99,12 @@ h1 em { font-style: normal; color: var(--accent); }
   position: fixed; inset: 0 0 auto 0; z-index: 50;
   display: flex; align-items: center; gap: 28px;
   height: 68px; padding: 0 var(--pad);
-  transition: background .25s, box-shadow .25s;
+  background: var(--paper); transition: box-shadow .25s;
 }
-.top.scrolled { background: var(--paper); box-shadow: 0 1px 0 var(--line); }
-.brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.35rem; letter-spacing: -0.03em; text-decoration: none; margin-right: auto; }
-.brand__mark { color: var(--accent); }
+.top.scrolled { box-shadow: 0 1px 0 var(--line); }
+.brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.35rem; letter-spacing: -0.03em; text-decoration: none; }
+.brand__mark { color: var(--vishvex); }
+.top__name { margin: 0 auto 0 -12px; padding-left: 16px; border-left: 1px solid var(--field); font-size: 1.35rem; font-weight: 400; letter-spacing: -0.03em; line-height: 1.2; text-decoration: none; }
 .nav { display: flex; gap: 30px; }
 .nav a { text-decoration: none; font-weight: 500; font-size: 0.9875rem; padding: 8px 0; position: relative; }
 .nav a::after { content: ''; position: absolute; left: 0; right: 0; bottom: 2px; height: 2px; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform .2s; }
@@ -106,39 +112,53 @@ h1 em { font-style: normal; color: var(--accent); }
 .menu-btn { display: none; font: inherit; font-weight: 600; font-size: 0.9375rem; background: none; border: 1px solid var(--ink); border-radius: 6px; height: 42px; padding: 0 14px; color: var(--ink); cursor: pointer; }
 
 /* ---------- block drawing */
-.iso polygon { stroke: var(--art-line, var(--paper)); stroke-width: 0.9; stroke-linejoin: round; }
+.iso g polygon { stroke: var(--accent); stroke-width: 0.8; stroke-linejoin: round; }
 .c-m-t { fill: #3D3934; } .c-m-l { fill: #1D1B18; } .c-m-r { fill: #2C2925; }
 .c-s-t { fill: #FFFDF9; } .c-s-l { fill: #D3CCBE; } .c-s-r { fill: #E6E0D4; }
 .c-a-t { fill: #EE5C3F; } .c-a-l { fill: #B02A13; } .c-a-r { fill: #D9381E; }
-.on-dark .c-m-t { fill: #6A645B; } .on-dark .c-m-l { fill: #3B3732; } .on-dark .c-m-r { fill: #4C4741; }
-
-.plot { fill: none; }
+.ground { fill: #D98F12; }
 
 /* ---------- page rows */
 .sp { padding: 0 var(--pad); max-width: calc(var(--max) + 2 * var(--pad)); margin-inline: auto; }
-.sp__hero { display: grid; grid-template-columns: 1.15fr 1fr; gap: 40px; align-items: center; min-height: min(100svh, 860px); padding: 120px 0 70px; }
+.hero { background: var(--accent); }
+.sp__hero { display: grid; grid-template-columns: 1.15fr 1fr; gap: 40px; align-items: center; min-height: min(100svh, 860px); padding: 110px var(--pad) 60px; }
+.hero .label { color: #4A2E00; }
+.hero .lede { color: var(--ink); }
+.hero .link { text-decoration-color: var(--ink); text-decoration-thickness: 2px; }
+.hero .link:hover { color: var(--ink); text-decoration-thickness: 4px; }
 .back { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; font-size: 0.9375rem; text-decoration: none; margin-bottom: 44px; }
 .back .arr { transform: rotate(180deg); transition: transform .2s; }
 .back:hover .arr { transform: rotate(180deg) translateX(4px); }
 .sp__hero .lede { margin: 28px 0 34px; }
 .hero__cta { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 30px; }
 .sp__art { display: grid; place-items: center; }
-.sp__art .iso { width: min(100%, 440px); height: auto; animation: bob 7s ease-in-out infinite; }
-@keyframes bob { 50% { transform: translateY(-12px); } }
+.sp__art .iso { width: auto; height: min(66vh, 600px); }
+.iso { overflow: visible; }
 .sp__row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 24px 60px; padding: clamp(44px, 6vw, 88px) 0; border-top: 1px solid var(--line); }
 .sp__row h2 { font-size: clamp(1.7rem, 2.8vw, 2.5rem); }
 .note { margin-top: 14px; color: var(--muted); max-width: 22em; }
 
-.said p { font-size: clamp(1.3rem, 2.2vw, 1.9rem); font-weight: 600; letter-spacing: -0.025em; line-height: 1.25; max-width: 27em; }
+.photo { position: relative; }
+.photo img { position: relative; width: 100%; height: auto; border-radius: 4px; }
+.photo::before { content: ''; position: absolute; inset: 22px 22px -18px -18px; background: var(--accent); border-radius: 4px; }
+.photo--right::before { inset: 22px -18px -18px 22px; }
+.stuck { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 30px clamp(36px, 6vw, 100px); align-items: center; padding: clamp(60px, 8vw, 120px) 0; }
+.stuck h2, .marks h2 { font-size: clamp(2rem, 3.9vw, 3.6rem); margin-bottom: 26px; }
+mark { color: inherit; background: linear-gradient(transparent 82%, var(--accent) 82%); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.marks { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr); gap: 30px clamp(36px, 6vw, 100px); align-items: center; padding: clamp(10px, 2vw, 30px) 0 clamp(70px, 9vw, 130px); }
+.marks p { font-size: 1.1875rem; line-height: 1.5; color: var(--ink-soft); max-width: 27em; }
+.marks p + p { margin-top: 1em; }
+.said p { font-size: clamp(1.1875rem, 1.6vw, 1.45rem); line-height: 1.45; letter-spacing: -0.01em; max-width: 27em; }
 .said p + p { margin-top: 0.85em; }
 .fit { display: grid; grid-template-columns: 1.3fr 1fr; gap: 20px; }
 .fit > div { background: var(--panel); border-radius: 10px; padding: clamp(20px, 2.4vw, 32px); }
 .fit h3 { margin-bottom: 16px; }
 .fit li { padding: 10px 0; border-top: 1px solid var(--line); }
 .fit .fit__not { background: transparent; border: 1px solid var(--line); }
-.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px 24px; }
-.steps li { border-top: 2px solid var(--ink); padding-top: 16px; }
-.steps__no { display: block; font-weight: 700; font-size: 2.6rem; letter-spacing: -0.04em; line-height: 1; color: var(--accent); margin-bottom: 14px; }
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px 30px; }
+.steps li:nth-child(2) { margin-top: 46px; }
+.steps li:nth-child(3) { margin-top: 92px; }
+.steps__no { display: grid; place-items: center; width: 64px; height: 64px; background: var(--accent); font-weight: 800; font-size: 2.2rem; letter-spacing: -0.04em; line-height: 1; margin-bottom: 18px; border-radius: 4px; }
 .steps p { margin-top: 8px; color: var(--ink-soft); }
 .safe p { font-size: 1.125rem; color: var(--ink-soft); max-width: 36em; }
 .safe p + p { margin-top: 20px; color: var(--ink); }
@@ -151,14 +171,14 @@ h1 em { font-style: normal; color: var(--accent); }
 .ask { display: grid; gap: 20px; background: var(--panel); border-radius: 10px; padding: clamp(20px, 2.8vw, 40px); box-shadow: 0 1px 0 var(--line); }
 .kinds { display: flex; gap: 26px; border-bottom: 1px solid var(--line); }
 .kinds button { font: inherit; font-weight: 600; color: var(--muted); background: none; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; padding: 6px 0 12px; min-height: 44px; cursor: pointer; }
-.kinds button[aria-pressed="true"] { color: var(--ink); border-color: var(--accent); }
+.kinds button[aria-pressed="true"] { color: var(--ink); border-color: var(--ink); }
 .field { display: grid; gap: 8px; }
 .field label { font-weight: 600; font-size: 0.9375rem; }
 .field small, .hint { font-weight: 400; font-size: 0.9375rem; color: var(--muted); }
 .ask textarea, .ask input[type="text"] { font: inherit; color: var(--ink); background: #fff; border: 1px solid var(--field); border-radius: 6px; padding: 14px 16px; width: 100%; }
 .ask textarea { resize: vertical; min-height: 148px; }
 .ask ::placeholder { color: #756E64; opacity: 1; }
-.ask textarea:focus, .ask input:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: transparent; }
+.ask textarea:focus, .ask input:focus { outline: 2px solid var(--accent-deep); outline-offset: 1px; border-color: transparent; }
 .tries { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 22px; font-size: 0.9375rem; }
 .tries .link { min-height: 36px; text-underline-offset: 5px; }
 .ask__go { display: grid; grid-template-columns: 1fr auto; gap: 18px; align-items: end; }
@@ -175,25 +195,26 @@ h1 em { font-style: normal; color: var(--accent); }
 .run__state { display: flex; gap: 18px; font-weight: 600; }
 .run__state span:first-child { color: var(--accent-deep); }
 #clock { font-variant-numeric: tabular-nums; }
-.run__floor { display: grid; grid-template-columns: 1fr 1.15fr; gap: clamp(24px, 5vw, 80px); align-items: center; background: var(--ink); color: var(--paper); border-radius: 12px; padding: clamp(24px, 4.4vw, 64px); min-height: 420px; --art-line: var(--ink); }
+.run__floor { display: grid; grid-template-columns: 1fr 1.15fr; gap: clamp(24px, 5vw, 80px); align-items: center; background: var(--accent); color: var(--ink); border-radius: 12px; padding: clamp(24px, 4.4vw, 64px); min-height: 420px; }
 .run__art { display: grid; place-items: center; }
-.run__art .iso { width: min(100%, 320px); height: auto; overflow: visible; }
+.run__art { gap: 18px; }
+.run__art .iso { width: auto; height: 400px; }
+.run__art p { font-size: 0.9375rem; max-width: 24em; text-align: center; }
 .run__art g { opacity: 0; transform: translateY(-46px); transition: opacity .5s ease, transform .7s cubic-bezier(.2, .7, .2, 1); }
 .run__art g.in { opacity: 1; transform: none; }
-.run__art .plot { fill: none; stroke: #5A544B; stroke-width: 1; }
 .now h3 { font-size: clamp(1.6rem, 2.6vw, 2.3rem); letter-spacing: -0.03em; line-height: 1.06; overflow-wrap: anywhere; }
-.now .label { color: #B5AEA2; }
-.now > p:not(.label) { margin-top: 14px; color: var(--dark-text); max-width: 32em; }
-.now ul { margin-top: 20px; border-top: 1px solid var(--dark-line); }
-.now li { padding: 12px 0; border-bottom: 1px solid var(--dark-line); color: var(--paper); }
-.now__addr { display: block; margin-top: 18px; font: inherit; font-weight: 600; font-size: 1.125rem; overflow-wrap: anywhere; color: var(--accent-light); }
+.now .label { color: #4A2E00; }
+.now > p:not(.label) { margin-top: 14px; max-width: 32em; }
+.now ul { margin-top: 20px; border-top: 1px solid rgba(23, 21, 18, .35); }
+.now li { padding: 12px 0; border-bottom: 1px solid rgba(23, 21, 18, .35); }
+.now__addr { display: block; margin-top: 18px; font: inherit; font-weight: 600; font-size: 1.125rem; overflow-wrap: anywhere; }
 .acts { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 26px; }
 .stations { display: grid; grid-template-columns: repeat(4, 1fr); gap: 26px 20px; margin-top: 30px; }
 .stations li { border-top: 2px solid var(--line); padding-top: 12px; color: var(--muted); }
 .stations b { display: block; font-weight: 600; line-height: 1.25; }
 .stations small { font-size: 0.875rem; }
 .stations .done { border-color: var(--ink); color: var(--ink); }
-.stations .active { border-color: var(--accent); color: var(--ink); }
+.stations .active { border-color: var(--accent-deep); color: var(--ink); }
 .stations .active small { color: var(--accent-deep); font-weight: 600; }
 .run__foot { display: grid; grid-template-columns: 1fr auto; gap: 18px 40px; align-items: start; margin-top: 34px; padding-top: 22px; border-top: 1px solid var(--line); }
 .run__foot p { max-width: 46em; color: var(--ink-soft); overflow-wrap: anywhere; }
@@ -203,6 +224,7 @@ h1 em { font-style: normal; color: var(--accent); }
 .contact { padding: clamp(80px, 11vw, 170px) var(--pad); background: var(--ink); color: var(--paper); }
 .contact__grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(36px, 6vw, 110px); max-width: var(--max); margin-inline: auto; }
 .contact .label { color: #B5AEA2; }
+.contact .photo { margin: 56px 0 0 18px; max-width: 520px; }
 .contact__lede { margin-top: 22px; font-size: 1.125rem; color: var(--dark-text); max-width: 30em; }
 .ways { margin-top: 40px; border-top: 1px solid var(--dark-line); }
 .way { display: grid; grid-template-columns: 8.5rem 1fr auto; gap: 16px; align-items: center; padding: 20px 0; border-bottom: 1px solid var(--dark-line); text-decoration: none; }
@@ -217,9 +239,9 @@ a.way:hover .arr { transform: translateX(5px); }
 .form input, .form textarea { font: inherit; font-size: 1.0625rem; color: var(--paper); background: #211E1A; border: 1px solid #7D766B; border-radius: 6px; padding: 14px 16px; width: 100%; }
 .form textarea { resize: vertical; min-height: 130px; }
 .form input:focus, .form textarea:focus { outline: 2px solid var(--accent-light); outline-offset: 1px; border-color: transparent; }
-.form .bad { border-color: var(--accent-light); }
+.form .bad { border-color: var(--error); }
 .form .btn { justify-self: start; margin-top: 6px; }
-.form__status { min-height: 1.5em; font-size: 0.9375rem; color: #FFB3A3; }
+.form__status { min-height: 1.5em; font-size: 0.9375rem; color: var(--error); }
 
 /* ---------- footer */
 .foot { background: var(--ink); color: var(--paper); padding: 0 var(--pad) 40px; border-top: 1px solid var(--dark-line); overflow: hidden; }
@@ -229,7 +251,8 @@ a.way:hover .arr { transform: translateX(5px); }
 .foot__nav a { text-decoration: none; color: var(--dark-text); }
 .foot__nav a:hover { color: #fff; }
 .foot__legal { color: #B5AEA2; text-align: right; }
-.contact :focus-visible, .foot :focus-visible, .run__floor :focus-visible { outline-color: var(--accent-light); }
+.foot__photos { max-width: var(--max); margin: 34px auto 0; padding-top: 18px; border-top: 1px solid var(--dark-line); font-size: 0.875rem; color: #B5AEA2; }
+.contact :focus-visible, .foot :focus-visible { outline-color: var(--accent-light); }
 
 /* ---------- tablet and phone */
 @media (max-width: 1100px) and (min-width: 900px) {
@@ -250,13 +273,22 @@ a.way:hover .arr { transform: translateX(5px); }
   .nav-open .top { background: var(--paper); }
   .nav-open { overflow: hidden; }
 
-  .sp__hero { grid-template-columns: 1fr; min-height: 0; padding: 96px 0 50px; gap: 30px; }
-  .sp__art { order: -1; justify-items: start; }
-  .sp__art .iso { width: auto; height: 170px; }
+  .sp__hero { grid-template-columns: 1fr; min-height: 0; padding: 92px var(--pad) 44px; gap: 36px; }
+  .sp__art .iso { height: 320px; }
+  .stuck, .marks { grid-template-columns: 1fr; }
+  .marks .photo { order: -1; }
+  .photo { margin: 0 4px 18px 12px; }
+  .photo::before { inset: 14px 14px -12px -12px; }
+  .photo--right { margin: 0 12px 18px 4px; }
+  .photo--right::before { inset: 14px -12px -12px 14px; }
+  .steps li:nth-child(2), .steps li:nth-child(3) { margin-top: 0; }
+  .steps li:nth-child(2) { margin-left: 9vw; }
+  .steps li:nth-child(3) { margin-left: 18vw; }
+  .contact .photo { display: none; }
   .back { margin-bottom: 26px; }
   .sp__row, .try__head, .try__grid, .fit, .steps, .contact__grid { grid-template-columns: 1fr; }
   .run__floor { grid-template-columns: 1fr; min-height: 0; }
-  .run__art .iso { width: auto; height: 190px; }
+  .run__art .iso { height: 260px; }
   .stations { grid-template-columns: 1fr 1fr; }
   .way { grid-template-columns: 1fr auto; }
   .way__text { grid-column: 1; }
@@ -265,6 +297,8 @@ a.way:hover .arr { transform: translateX(5px); }
   .foot__legal { grid-column: 1 / -1; text-align: left; }
 }
 @media (max-width: 560px) {
+  .top__name { display: none; }
+  .brand { margin-right: auto; }
   .ask__go, .run__foot { grid-template-columns: 1fr; }
   .ask__go .btn { width: 100%; }
 }
@@ -282,6 +316,7 @@ a.way:hover .arr { transform: translateX(5px); }
 <a class="skip" href="#main">Skip to content</a>
 <header class="top" id="top">
   <a class="brand" href="https://www.vishvex.com/" aria-label="Vishvex home"><svg class="brand__mark" viewBox="0 0 20 12" width="30" height="18" aria-hidden="true"><path d="M0 0h4v4H0zM16 0h4v4h-4zM4 4h4v4H4zM12 4h4v4h-4zM8 8h4v4H8z" fill="currentColor"/></svg><span>Vishvex</span></a>
+  <a class="top__name" href="#main">Jinka</a>
   <nav class="nav" id="nav" aria-label="Main">
     <a href="https://www.vishvex.com/#security">Security</a>
     <a href="https://www.vishvex.com/#services">Services</a>
@@ -294,27 +329,29 @@ a.way:hover .arr { transform: translateX(5px); }
 </header>
 
 <main id="main">
-<div class="sp">
-
-  <section class="sp__hero">
+<section class="hero">
+  <div class="sp sp__hero">
     <div>
       <a class="back" href="https://www.vishvex.com/"><svg class="arr" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2.5 8h10M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg> Back to Vishvex</a>
       <p class="label">Jinka, our AI product factory</p>
-      <h1>You describe it. <em>Jinka builds it.</em></h1>
+      <h1><span>You describe it.</span> Jinka builds it.</h1>
       <p class="lede">Jinka is for founders and small teams who know what they want built and have nobody to build it. Write it in plain words, or hand over the spec you already have. You get back a working product, and the code is yours.</p>
       <div class="hero__cta">
-        <a class="btn" href="#book">Book a demo <svg class="arr" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2.5 8h10M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></a>
+        <a class="btn btn--ink" href="#book">Book a demo <svg class="arr" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2.5 8h10M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></a>
         <a class="link" href="#try">Try it with your own idea</a>
       </div>
     </div>
-    <div class="sp__art"><svg class="iso" viewBox="-90.3 -104.0 180.7 208.0" width="181" height="208" aria-hidden="true"><path class="plot" d="M0.0 0.0L-88.3 51.0M0.0 0.0L88.3 51.0M29.4 17.0L-58.9 68.0M-29.4 17.0L58.9 68.0M58.9 34.0L-29.4 85.0M-58.9 34.0L29.4 85.0M88.3 51.0L0.0 102.0M-88.3 51.0L0.0 102.0"/><g data-stage="0"><polygon class="c-m-t" points="0.0,-34.0 29.4,-17.0 0.0,0.0 -29.4,-17.0"/><polygon class="c-m-l" points="-29.4,-17.0 0.0,0.0 0.0,34.0 -29.4,17.0"/><polygon class="c-m-r" points="29.4,-17.0 0.0,0.0 0.0,34.0 29.4,17.0"/></g><g data-stage="0"><polygon class="c-m-t" points="29.4,-17.0 58.9,0.0 29.4,17.0 0.0,0.0"/><polygon class="c-m-l" points="0.0,0.0 29.4,17.0 29.4,51.0 0.0,34.0"/><polygon class="c-m-r" points="58.9,0.0 29.4,17.0 29.4,51.0 58.9,34.0"/></g><g data-stage="0"><polygon class="c-m-t" points="-29.4,-17.0 0.0,0.0 -29.4,17.0 -58.9,0.0"/><polygon class="c-m-l" points="-58.9,0.0 -29.4,17.0 -29.4,51.0 -58.9,34.0"/><polygon class="c-m-r" points="0.0,0.0 -29.4,17.0 -29.4,51.0 0.0,34.0"/></g><g data-stage="3"><polygon class="c-m-t" points="0.0,-68.0 29.4,-51.0 0.0,-34.0 -29.4,-51.0"/><polygon class="c-m-l" points="-29.4,-51.0 0.0,-34.0 0.0,0.0 -29.4,-17.0"/><polygon class="c-m-r" points="29.4,-51.0 0.0,-34.0 0.0,0.0 29.4,-17.0"/></g><g data-stage="1"><polygon class="c-m-t" points="58.9,0.0 88.3,17.0 58.9,34.0 29.4,17.0"/><polygon class="c-m-l" points="29.4,17.0 58.9,34.0 58.9,68.0 29.4,51.0"/><polygon class="c-m-r" points="88.3,17.0 58.9,34.0 58.9,68.0 88.3,51.0"/></g><g data-stage="1"><polygon class="c-m-t" points="0.0,0.0 29.4,17.0 0.0,34.0 -29.4,17.0"/><polygon class="c-m-l" points="-29.4,17.0 0.0,34.0 0.0,68.0 -29.4,51.0"/><polygon class="c-m-r" points="29.4,17.0 0.0,34.0 0.0,68.0 29.4,51.0"/></g><g data-stage="1"><polygon class="c-m-t" points="-58.9,0.0 -29.4,17.0 -58.9,34.0 -88.3,17.0"/><polygon class="c-m-l" points="-88.3,17.0 -58.9,34.0 -58.9,68.0 -88.3,51.0"/><polygon class="c-m-r" points="-29.4,17.0 -58.9,34.0 -58.9,68.0 -29.4,51.0"/></g><g data-stage="3"><polygon class="c-m-t" points="29.4,-51.0 58.9,-34.0 29.4,-17.0 0.0,-34.0"/><polygon class="c-m-l" points="0.0,-34.0 29.4,-17.0 29.4,17.0 0.0,0.0"/><polygon class="c-m-r" points="58.9,-34.0 29.4,-17.0 29.4,17.0 58.9,0.0"/></g><g data-stage="3"><polygon class="c-m-t" points="-29.4,-51.0 0.0,-34.0 -29.4,-17.0 -58.9,-34.0"/><polygon class="c-m-l" points="-58.9,-34.0 -29.4,-17.0 -29.4,17.0 -58.9,0.0"/><polygon class="c-m-r" points="0.0,-34.0 -29.4,-17.0 -29.4,17.0 0.0,0.0"/></g><g data-stage="5"><polygon class="c-s-t" points="0.0,-102.0 29.4,-85.0 0.0,-68.0 -29.4,-85.0"/><polygon class="c-s-l" points="-29.4,-85.0 0.0,-68.0 0.0,-34.0 -29.4,-51.0"/><polygon class="c-s-r" points="29.4,-85.0 0.0,-68.0 0.0,-34.0 29.4,-51.0"/></g><g data-stage="2"><polygon class="c-m-t" points="29.4,17.0 58.9,34.0 29.4,51.0 0.0,34.0"/><polygon class="c-m-l" points="0.0,34.0 29.4,51.0 29.4,85.0 0.0,68.0"/><polygon class="c-m-r" points="58.9,34.0 29.4,51.0 29.4,85.0 58.9,68.0"/></g><g data-stage="2"><polygon class="c-m-t" points="-29.4,17.0 0.0,34.0 -29.4,51.0 -58.9,34.0"/><polygon class="c-m-l" points="-58.9,34.0 -29.4,51.0 -29.4,85.0 -58.9,68.0"/><polygon class="c-m-r" points="0.0,34.0 -29.4,51.0 -29.4,85.0 0.0,68.0"/></g><g data-stage="4"><polygon class="c-m-t" points="58.9,-34.0 88.3,-17.0 58.9,0.0 29.4,-17.0"/><polygon class="c-m-l" points="29.4,-17.0 58.9,0.0 58.9,34.0 29.4,17.0"/><polygon class="c-m-r" points="88.3,-17.0 58.9,0.0 58.9,34.0 88.3,17.0"/></g><g data-stage="4"><polygon class="c-m-t" points="0.0,-34.0 29.4,-17.0 0.0,0.0 -29.4,-17.0"/><polygon class="c-m-l" points="-29.4,-17.0 0.0,0.0 0.0,34.0 -29.4,17.0"/><polygon class="c-m-r" points="29.4,-17.0 0.0,0.0 0.0,34.0 29.4,17.0"/></g><g data-stage="4"><polygon class="c-m-t" points="-58.9,-34.0 -29.4,-17.0 -58.9,0.0 -88.3,-17.0"/><polygon class="c-m-l" points="-88.3,-17.0 -58.9,0.0 -58.9,34.0 -88.3,17.0"/><polygon class="c-m-r" points="-29.4,-17.0 -58.9,0.0 -58.9,34.0 -29.4,17.0"/></g><g data-stage="5"><polygon class="c-s-t" points="29.4,-85.0 58.9,-68.0 29.4,-51.0 0.0,-68.0"/><polygon class="c-s-l" points="0.0,-68.0 29.4,-51.0 29.4,-17.0 0.0,-34.0"/><polygon class="c-s-r" points="58.9,-68.0 29.4,-51.0 29.4,-17.0 58.9,-34.0"/></g><g data-stage="6"><polygon class="c-s-t" points="-29.4,-85.0 0.0,-68.0 -29.4,-51.0 -58.9,-68.0"/><polygon class="c-s-l" points="-58.9,-68.0 -29.4,-51.0 -29.4,-17.0 -58.9,-34.0"/><polygon class="c-s-r" points="0.0,-68.0 -29.4,-51.0 -29.4,-17.0 0.0,-34.0"/></g><g data-stage="2"><polygon class="c-m-t" points="0.0,34.0 29.4,51.0 0.0,68.0 -29.4,51.0"/><polygon class="c-m-l" points="-29.4,51.0 0.0,68.0 0.0,102.0 -29.4,85.0"/><polygon class="c-m-r" points="29.4,51.0 0.0,68.0 0.0,102.0 29.4,85.0"/></g><g data-stage="7"><polygon class="c-a-t" points="0.0,-30.6 29.4,-13.6 0.0,3.4 -29.4,-13.6"/><polygon class="c-a-l" points="-29.4,-13.6 0.0,3.4 0.0,37.4 -29.4,20.4"/><polygon class="c-a-r" points="29.4,-13.6 0.0,3.4 0.0,37.4 29.4,20.4"/></g></svg></div>
-  </section>
+    <div class="sp__art"><svg class="iso" viewBox="-85.1 -302.0 277.7 434.0" width="278" height="434" aria-hidden="true"><polygon class="ground" points="-10.4,-18.0 173.2,88.0 100.5,130.0 -83.1,24.0"/><g data-stage="0"><polygon class="c-s-l" points="0.0,0.0 17.3,10.0 17.3,30.0 0.0,20.0"/><polygon class="c-s-r" points="34.6,0.0 17.3,10.0 17.3,30.0 34.6,20.0"/></g><g data-stage="0"><polygon class="c-m-l" points="0.0,-20.0 17.3,-10.0 17.3,10.0 0.0,0.0"/><polygon class="c-m-r" points="34.6,-20.0 17.3,-10.0 17.3,10.0 34.6,0.0"/></g><g data-stage="0"><polygon class="c-m-l" points="0.0,-40.0 17.3,-30.0 17.3,-10.0 0.0,-20.0"/><polygon class="c-m-r" points="34.6,-40.0 17.3,-30.0 17.3,-10.0 34.6,-20.0"/></g><g data-stage="0"><polygon class="c-s-l" points="-34.6,20.0 -17.3,30.0 -17.3,50.0 -34.6,40.0"/><polygon class="c-s-r" points="0.0,20.0 -17.3,30.0 -17.3,50.0 0.0,40.0"/></g><g data-stage="0"><polygon class="c-m-t" points="17.3,-70.0 34.6,-60.0 17.3,-50.0 0.0,-60.0"/><polygon class="c-m-l" points="0.0,-60.0 17.3,-50.0 17.3,-30.0 0.0,-40.0"/><polygon class="c-m-r" points="34.6,-60.0 17.3,-50.0 17.3,-30.0 34.6,-40.0"/></g><g data-stage="0"><polygon class="c-m-l" points="-34.6,0.0 -17.3,10.0 -17.3,30.0 -34.6,20.0"/><polygon class="c-m-r" points="0.0,0.0 -17.3,10.0 -17.3,30.0 0.0,20.0"/></g><g data-stage="1"><polygon class="c-s-t" points="0.0,-100.0 17.3,-90.0 0.0,-80.0 -17.3,-90.0"/></g><g data-stage="0"><polygon class="c-m-l" points="-34.6,-20.0 -17.3,-10.0 -17.3,10.0 -34.6,0.0"/><polygon class="c-m-r" points="0.0,-20.0 -17.3,-10.0 -17.3,10.0 0.0,0.0"/></g><g data-stage="1"><polygon class="c-s-t" points="-17.3,-90.0 0.0,-80.0 -17.3,-70.0 -34.6,-80.0"/></g><g data-stage="1"><polygon class="c-s-t" points="17.3,-90.0 34.6,-80.0 17.3,-70.0 0.0,-80.0"/></g><g data-stage="2"><polygon class="c-m-t" points="0.0,-120.0 17.3,-110.0 0.0,-100.0 -17.3,-110.0"/></g><g data-stage="3"><polygon class="c-s-l" points="-52.0,-110.0 -34.6,-100.0 -34.6,-80.0 -52.0,-90.0"/></g><g data-stage="0"><polygon class="c-m-t" points="-17.3,-50.0 0.0,-40.0 -17.3,-30.0 -34.6,-40.0"/><polygon class="c-m-l" points="-34.6,-40.0 -17.3,-30.0 -17.3,-10.0 -34.6,-20.0"/><polygon class="c-m-r" points="0.0,-40.0 -17.3,-30.0 -17.3,-10.0 0.0,-20.0"/></g><g data-stage="0"><polygon class="c-s-l" points="86.6,50.0 103.9,60.0 103.9,80.0 86.6,70.0"/><polygon class="c-s-r" points="121.2,50.0 103.9,60.0 103.9,80.0 121.2,70.0"/></g><g data-stage="1"><polygon class="c-s-t" points="-34.6,-80.0 -17.3,-70.0 -34.6,-60.0 -52.0,-70.0"/><polygon class="c-s-l" points="-52.0,-70.0 -34.6,-60.0 -34.6,-40.0 -52.0,-50.0"/></g><g data-stage="1"><polygon class="c-s-t" points="0.0,-80.0 17.3,-70.0 0.0,-60.0 -17.3,-70.0"/></g><g data-stage="1"><polygon class="c-s-t" points="34.6,-80.0 52.0,-70.0 34.6,-60.0 17.3,-70.0"/></g><g data-stage="2"><polygon class="c-m-t" points="-17.3,-110.0 0.0,-100.0 -17.3,-90.0 -34.6,-100.0"/></g><g data-stage="2"><polygon class="c-m-t" points="17.3,-110.0 34.6,-100.0 17.3,-90.0 0.0,-100.0"/></g><g data-stage="3"><polygon class="c-m-t" points="0.0,-140.0 17.3,-130.0 0.0,-120.0 -17.3,-130.0"/></g><g data-stage="3"><polygon class="c-m-t" points="-34.6,-140.0 -17.3,-130.0 -34.6,-120.0 -52.0,-130.0"/><polygon class="c-m-l" points="-52.0,-130.0 -34.6,-120.0 -34.6,-100.0 -52.0,-110.0"/></g><g data-stage="0"><polygon class="c-m-l" points="86.6,30.0 103.9,40.0 103.9,60.0 86.6,50.0"/><polygon class="c-m-r" points="121.2,30.0 103.9,40.0 103.9,60.0 121.2,50.0"/></g><g data-stage="1"><polygon class="c-s-t" points="-17.3,-70.0 0.0,-60.0 -17.3,-50.0 -34.6,-60.0"/><polygon class="c-s-l" points="-34.6,-60.0 -17.3,-50.0 -17.3,-30.0 -34.6,-40.0"/></g><g data-stage="1"><polygon class="c-s-t" points="17.3,-70.0 34.6,-60.0 17.3,-50.0 0.0,-60.0"/></g><g data-stage="1"><polygon class="c-s-t" points="52.0,-70.0 69.3,-60.0 52.0,-50.0 34.6,-60.0"/></g><g data-stage="2"><polygon class="c-m-t" points="-34.6,-100.0 -17.3,-90.0 -34.6,-80.0 -52.0,-90.0"/><polygon class="c-m-l" points="-52.0,-90.0 -34.6,-80.0 -34.6,-60.0 -52.0,-70.0"/></g><g data-stage="2"><polygon class="c-m-t" points="0.0,-100.0 17.3,-90.0 0.0,-80.0 -17.3,-90.0"/></g><g data-stage="2"><polygon class="c-m-t" points="34.6,-100.0 52.0,-90.0 34.6,-80.0 17.3,-90.0"/></g><g data-stage="3"><polygon class="c-m-t" points="-17.3,-130.0 0.0,-120.0 -17.3,-110.0 -34.6,-120.0"/></g><g data-stage="3"><polygon class="c-m-t" points="17.3,-130.0 34.6,-120.0 17.3,-110.0 0.0,-120.0"/></g><g data-stage="0"><polygon class="c-m-l" points="86.6,10.0 103.9,20.0 103.9,40.0 86.6,30.0"/><polygon class="c-m-r" points="121.2,10.0 103.9,20.0 103.9,40.0 121.2,30.0"/></g><g data-stage="0"><polygon class="c-s-l" points="52.0,70.0 69.3,80.0 69.3,100.0 52.0,90.0"/><polygon class="c-s-r" points="86.6,70.0 69.3,80.0 69.3,100.0 86.6,90.0"/></g><g data-stage="1"><polygon class="c-s-t" points="0.0,-60.0 17.3,-50.0 0.0,-40.0 -17.3,-50.0"/><polygon class="c-s-l" points="-17.3,-50.0 0.0,-40.0 0.0,-20.0 -17.3,-30.0"/></g><g data-stage="1"><polygon class="c-s-t" points="34.6,-60.0 52.0,-50.0 34.6,-40.0 17.3,-50.0"/></g><g data-stage="1"><polygon class="c-s-t" points="69.3,-60.0 86.6,-50.0 69.3,-40.0 52.0,-50.0"/></g><g data-stage="2"><polygon class="c-m-t" points="-17.3,-90.0 0.0,-80.0 -17.3,-70.0 -34.6,-80.0"/><polygon class="c-m-l" points="-34.6,-80.0 -17.3,-70.0 -17.3,-50.0 -34.6,-60.0"/></g><g data-stage="2"><polygon class="c-m-t" points="17.3,-90.0 34.6,-80.0 17.3,-70.0 0.0,-80.0"/></g><g data-stage="2"><polygon class="c-m-t" points="52.0,-90.0 69.3,-80.0 52.0,-70.0 34.6,-80.0"/></g><g data-stage="3"><polygon class="c-m-t" points="-34.6,-120.0 -17.3,-110.0 -34.6,-100.0 -52.0,-110.0"/><polygon class="c-m-l" points="-52.0,-110.0 -34.6,-100.0 -34.6,-80.0 -52.0,-90.0"/></g><g data-stage="3"><polygon class="c-m-t" points="0.0,-120.0 17.3,-110.0 0.0,-100.0 -17.3,-110.0"/></g><g data-stage="3"><polygon class="c-m-t" points="34.6,-120.0 52.0,-110.0 34.6,-100.0 17.3,-110.0"/></g><g data-stage="0"><polygon class="c-m-t" points="103.9,-20.0 121.2,-10.0 103.9,0.0 86.6,-10.0"/><polygon class="c-m-l" points="86.6,-10.0 103.9,0.0 103.9,20.0 86.6,10.0"/><polygon class="c-m-r" points="121.2,-10.0 103.9,0.0 103.9,20.0 121.2,10.0"/></g><g data-stage="0"><polygon class="c-m-l" points="52.0,50.0 69.3,60.0 69.3,80.0 52.0,70.0"/><polygon class="c-m-r" points="86.6,50.0 69.3,60.0 69.3,80.0 86.6,70.0"/></g><g data-stage="1"><polygon class="c-s-t" points="17.3,-50.0 34.6,-40.0 17.3,-30.0 0.0,-40.0"/><polygon class="c-s-l" points="0.0,-40.0 17.3,-30.0 17.3,-10.0 0.0,-20.0"/></g><g data-stage="1"><polygon class="c-s-t" points="52.0,-50.0 69.3,-40.0 52.0,-30.0 34.6,-40.0"/></g><g data-stage="1"><polygon class="c-s-t" points="86.6,-50.0 103.9,-40.0 86.6,-30.0 69.3,-40.0"/></g><g data-stage="2"><polygon class="c-m-t" points="0.0,-80.0 17.3,-70.0 0.0,-60.0 -17.3,-70.0"/><polygon class="c-m-l" points="-17.3,-70.0 0.0,-60.0 0.0,-40.0 -17.3,-50.0"/></g><g data-stage="2"><polygon class="c-m-t" points="34.6,-80.0 52.0,-70.0 34.6,-60.0 17.3,-70.0"/></g><g data-stage="2"><polygon class="c-m-t" points="69.3,-80.0 86.6,-70.0 69.3,-60.0 52.0,-70.0"/></g><g data-stage="3"><polygon class="c-m-t" points="-17.3,-110.0 0.0,-100.0 -17.3,-90.0 -34.6,-100.0"/><polygon class="c-m-l" points="-34.6,-100.0 -17.3,-90.0 -17.3,-70.0 -34.6,-80.0"/></g><g data-stage="3"><polygon class="c-m-t" points="17.3,-110.0 34.6,-100.0 17.3,-90.0 0.0,-100.0"/></g><g data-stage="3"><polygon class="c-m-t" points="52.0,-110.0 69.3,-100.0 52.0,-90.0 34.6,-100.0"/></g><g data-stage="0"><polygon class="c-m-l" points="52.0,30.0 69.3,40.0 69.3,60.0 52.0,50.0"/><polygon class="c-m-r" points="86.6,30.0 69.3,40.0 69.3,60.0 86.6,50.0"/></g><g data-stage="1"><polygon class="c-s-t" points="34.6,-40.0 52.0,-30.0 34.6,-20.0 17.3,-30.0"/><polygon class="c-s-l" points="17.3,-30.0 34.6,-20.0 34.6,0.0 17.3,-10.0"/></g><g data-stage="1"><polygon class="c-s-t" points="69.3,-40.0 86.6,-30.0 69.3,-20.0 52.0,-30.0"/></g><g data-stage="1"><polygon class="c-s-t" points="103.9,-40.0 121.2,-30.0 103.9,-20.0 86.6,-30.0"/></g><g data-stage="2"><polygon class="c-m-t" points="17.3,-70.0 34.6,-60.0 17.3,-50.0 0.0,-60.0"/><polygon class="c-m-l" points="0.0,-60.0 17.3,-50.0 17.3,-30.0 0.0,-40.0"/></g><g data-stage="2"><polygon class="c-m-t" points="52.0,-70.0 69.3,-60.0 52.0,-50.0 34.6,-60.0"/></g><g data-stage="2"><polygon class="c-m-t" points="86.6,-70.0 103.9,-60.0 86.6,-50.0 69.3,-60.0"/></g><g data-stage="3"><polygon class="c-m-t" points="0.0,-100.0 17.3,-90.0 0.0,-80.0 -17.3,-90.0"/><polygon class="c-m-l" points="-17.3,-90.0 0.0,-80.0 0.0,-60.0 -17.3,-70.0"/></g><g data-stage="3"><polygon class="c-m-t" points="34.6,-100.0 52.0,-90.0 34.6,-80.0 17.3,-90.0"/></g><g data-stage="3"><polygon class="c-m-t" points="69.3,-100.0 86.6,-90.0 69.3,-80.0 52.0,-90.0"/></g><g data-stage="0"><polygon class="c-m-t" points="69.3,0.0 86.6,10.0 69.3,20.0 52.0,10.0"/><polygon class="c-m-l" points="52.0,10.0 69.3,20.0 69.3,40.0 52.0,30.0"/><polygon class="c-m-r" points="86.6,10.0 69.3,20.0 69.3,40.0 86.6,30.0"/></g><g data-stage="1"><polygon class="c-s-t" points="52.0,-30.0 69.3,-20.0 52.0,-10.0 34.6,-20.0"/><polygon class="c-s-l" points="34.6,-20.0 52.0,-10.0 52.0,10.0 34.6,0.0"/></g><g data-stage="1"><polygon class="c-s-t" points="86.6,-30.0 103.9,-20.0 86.6,-10.0 69.3,-20.0"/></g><g data-stage="1"><polygon class="c-s-t" points="121.2,-30.0 138.6,-20.0 121.2,-10.0 103.9,-20.0"/><polygon class="c-s-r" points="138.6,-20.0 121.2,-10.0 121.2,10.0 138.6,0.0"/></g><g data-stage="2"><polygon class="c-m-t" points="34.6,-60.0 52.0,-50.0 34.6,-40.0 17.3,-50.0"/><polygon class="c-m-l" points="17.3,-50.0 34.6,-40.0 34.6,-20.0 17.3,-30.0"/></g><g data-stage="2"><polygon class="c-m-t" points="69.3,-60.0 86.6,-50.0 69.3,-40.0 52.0,-50.0"/></g><g data-stage="2"><polygon class="c-m-t" points="103.9,-60.0 121.2,-50.0 103.9,-40.0 86.6,-50.0"/></g><g data-stage="3"><polygon class="c-m-t" points="17.3,-90.0 34.6,-80.0 17.3,-70.0 0.0,-80.0"/><polygon class="c-m-l" points="0.0,-80.0 17.3,-70.0 17.3,-50.0 0.0,-60.0"/></g><g data-stage="3"><polygon class="c-m-t" points="52.0,-90.0 69.3,-80.0 52.0,-70.0 34.6,-80.0"/></g><g data-stage="3"><polygon class="c-m-t" points="86.6,-90.0 103.9,-80.0 86.6,-70.0 69.3,-80.0"/></g><g data-stage="1"><polygon class="c-s-t" points="69.3,-20.0 86.6,-10.0 69.3,0.0 52.0,-10.0"/><polygon class="c-s-l" points="52.0,-10.0 69.3,0.0 69.3,20.0 52.0,10.0"/></g><g data-stage="1"><polygon class="c-s-t" points="103.9,-20.0 121.2,-10.0 103.9,0.0 86.6,-10.0"/><polygon class="c-s-r" points="121.2,-10.0 103.9,0.0 103.9,20.0 121.2,10.0"/></g><g data-stage="2"><polygon class="c-m-t" points="52.0,-50.0 69.3,-40.0 52.0,-30.0 34.6,-40.0"/><polygon class="c-m-l" points="34.6,-40.0 52.0,-30.0 52.0,-10.0 34.6,-20.0"/><polygon class="c-m-r" points="69.3,-40.0 52.0,-30.0 52.0,-10.0 69.3,-20.0"/></g><g data-stage="2"><polygon class="c-m-t" points="86.6,-50.0 103.9,-40.0 86.6,-30.0 69.3,-40.0"/><polygon class="c-m-l" points="69.3,-40.0 86.6,-30.0 86.6,-10.0 69.3,-20.0"/></g><g data-stage="2"><polygon class="c-m-t" points="121.2,-50.0 138.6,-40.0 121.2,-30.0 103.9,-40.0"/><polygon class="c-m-r" points="138.6,-40.0 121.2,-30.0 121.2,-10.0 138.6,-20.0"/></g><g data-stage="3"><polygon class="c-m-t" points="34.6,-80.0 52.0,-70.0 34.6,-60.0 17.3,-70.0"/><polygon class="c-m-l" points="17.3,-70.0 34.6,-60.0 34.6,-40.0 17.3,-50.0"/></g><g data-stage="3"><polygon class="c-m-t" points="69.3,-80.0 86.6,-70.0 69.3,-60.0 52.0,-70.0"/></g><g data-stage="3"><polygon class="c-m-t" points="103.9,-80.0 121.2,-70.0 103.9,-60.0 86.6,-70.0"/></g><g data-stage="1"><polygon class="c-s-t" points="86.6,-10.0 103.9,0.0 86.6,10.0 69.3,0.0"/><polygon class="c-s-l" points="69.3,0.0 86.6,10.0 86.6,30.0 69.3,20.0"/><polygon class="c-s-r" points="103.9,0.0 86.6,10.0 86.6,30.0 103.9,20.0"/></g><g data-stage="7"><polygon class="c-a-l" points="52.0,-30.0 69.3,-20.0 69.3,0.0 52.0,-10.0"/></g><g data-stage="2"><polygon class="c-m-t" points="103.9,-40.0 121.2,-30.0 103.9,-20.0 86.6,-30.0"/><polygon class="c-m-r" points="121.2,-30.0 103.9,-20.0 103.9,0.0 121.2,-10.0"/></g><g data-stage="3"><polygon class="c-m-t" points="52.0,-70.0 69.3,-60.0 52.0,-50.0 34.6,-60.0"/><polygon class="c-m-l" points="34.6,-60.0 52.0,-50.0 52.0,-30.0 34.6,-40.0"/></g><g data-stage="3"><polygon class="c-m-t" points="86.6,-70.0 103.9,-60.0 86.6,-50.0 69.3,-60.0"/></g><g data-stage="3"><polygon class="c-m-t" points="121.2,-70.0 138.6,-60.0 121.2,-50.0 103.9,-60.0"/><polygon class="c-m-r" points="138.6,-60.0 121.2,-50.0 121.2,-30.0 138.6,-40.0"/></g><g data-stage="2"><polygon class="c-m-t" points="86.6,-30.0 103.9,-20.0 86.6,-10.0 69.3,-20.0"/><polygon class="c-m-l" points="69.3,-20.0 86.6,-10.0 86.6,10.0 69.3,0.0"/><polygon class="c-m-r" points="103.9,-20.0 86.6,-10.0 86.6,10.0 103.9,0.0"/></g><g data-stage="3"><polygon class="c-m-t" points="69.3,-60.0 86.6,-50.0 69.3,-40.0 52.0,-50.0"/><polygon class="c-m-l" points="52.0,-50.0 69.3,-40.0 69.3,-20.0 52.0,-30.0"/></g><g data-stage="3"><polygon class="c-m-t" points="103.9,-60.0 121.2,-50.0 103.9,-40.0 86.6,-50.0"/><polygon class="c-m-r" points="121.2,-50.0 103.9,-40.0 103.9,-20.0 121.2,-30.0"/></g><g data-stage="3"><polygon class="c-m-t" points="86.6,-50.0 103.9,-40.0 86.6,-30.0 69.3,-40.0"/><polygon class="c-m-l" points="69.3,-40.0 86.6,-30.0 86.6,-10.0 69.3,-20.0"/><polygon class="c-m-r" points="103.9,-40.0 86.6,-30.0 86.6,-10.0 103.9,-20.0"/></g><g data-stage="4"><polygon class="c-m-l" points="86.6,-70.0 103.9,-60.0 103.9,-40.0 86.6,-50.0"/></g><g data-stage="4"><polygon class="c-s-l" points="103.9,-40.0 121.2,-30.0 121.2,-10.0 103.9,-20.0"/><polygon class="c-s-r" points="138.6,-40.0 121.2,-30.0 121.2,-10.0 138.6,-20.0"/></g><g data-stage="4"><polygon class="c-m-l" points="103.9,-60.0 121.2,-50.0 121.2,-30.0 103.9,-40.0"/><polygon class="c-m-r" points="138.6,-60.0 121.2,-50.0 121.2,-30.0 138.6,-40.0"/></g><g data-stage="4"><polygon class="c-m-t" points="103.9,-100.0 121.2,-90.0 103.9,-80.0 86.6,-90.0"/><polygon class="c-m-l" points="86.6,-90.0 103.9,-80.0 103.9,-60.0 86.6,-70.0"/></g><g data-stage="4"><polygon class="c-m-l" points="103.9,-80.0 121.2,-70.0 121.2,-50.0 103.9,-60.0"/></g><g data-stage="4"><polygon class="c-m-t" points="121.2,-110.0 138.6,-100.0 121.2,-90.0 103.9,-100.0"/><polygon class="c-m-l" points="103.9,-100.0 121.2,-90.0 121.2,-70.0 103.9,-80.0"/><polygon class="c-m-r" points="138.6,-100.0 121.2,-90.0 121.2,-70.0 138.6,-80.0"/></g><g data-stage="4"><polygon class="c-s-t" points="138.6,-80.0 155.9,-70.0 138.6,-60.0 121.2,-70.0"/><polygon class="c-s-l" points="121.2,-70.0 138.6,-60.0 138.6,-40.0 121.2,-50.0"/><polygon class="c-s-r" points="155.9,-70.0 138.6,-60.0 138.6,-40.0 155.9,-50.0"/></g><g data-stage="5"><polygon class="c-m-l" points="103.9,-120.0 121.2,-110.0 121.2,-90.0 103.9,-100.0"/></g><g data-stage="5"><polygon class="c-s-l" points="121.2,-90.0 138.6,-80.0 138.6,-60.0 121.2,-70.0"/><polygon class="c-s-r" points="155.9,-90.0 138.6,-80.0 138.6,-60.0 155.9,-70.0"/></g><g data-stage="5"><polygon class="c-m-t" points="138.6,-160.0 155.9,-150.0 138.6,-140.0 121.2,-150.0"/><polygon class="c-m-r" points="155.9,-150.0 138.6,-140.0 138.6,-120.0 155.9,-130.0"/></g><g data-stage="5"><polygon class="c-m-t" points="121.2,-150.0 138.6,-140.0 121.2,-130.0 103.9,-140.0"/></g><g data-stage="5"><polygon class="c-m-l" points="121.2,-110.0 138.6,-100.0 138.6,-80.0 121.2,-90.0"/></g><g data-stage="6"><polygon class="c-m-l" points="121.2,-170.0 138.6,-160.0 138.6,-140.0 121.2,-150.0"/><polygon class="c-m-r" points="155.9,-170.0 138.6,-160.0 138.6,-140.0 155.9,-150.0"/></g><g data-stage="5"><polygon class="c-s-t" points="138.6,-140.0 155.9,-130.0 138.6,-120.0 121.2,-130.0"/><polygon class="c-s-l" points="121.2,-130.0 138.6,-120.0 138.6,-100.0 121.2,-110.0"/></g><g data-stage="5"><polygon class="c-m-l" points="138.6,-100.0 155.9,-90.0 155.9,-70.0 138.6,-80.0"/></g><g data-stage="5"><polygon class="c-m-t" points="103.9,-140.0 121.2,-130.0 103.9,-120.0 86.6,-130.0"/><polygon class="c-m-l" points="86.6,-130.0 103.9,-120.0 103.9,-100.0 86.6,-110.0"/><polygon class="c-m-r" points="121.2,-130.0 103.9,-120.0 103.9,-100.0 121.2,-110.0"/></g><g data-stage="6"><polygon class="c-m-t" points="138.6,-200.0 155.9,-190.0 138.6,-180.0 121.2,-190.0"/><polygon class="c-m-l" points="121.2,-190.0 138.6,-180.0 138.6,-160.0 121.2,-170.0"/><polygon class="c-m-r" points="155.9,-190.0 138.6,-180.0 138.6,-160.0 155.9,-170.0"/></g><g data-stage="6"><polygon class="c-m-l" points="138.6,-220.0 155.9,-210.0 155.9,-190.0 138.6,-200.0"/><polygon class="c-m-r" points="173.2,-220.0 155.9,-210.0 155.9,-190.0 173.2,-200.0"/></g><g data-stage="5"><polygon class="c-s-t" points="173.2,-100.0 190.5,-90.0 173.2,-80.0 155.9,-90.0"/><polygon class="c-s-l" points="155.9,-90.0 173.2,-80.0 173.2,-60.0 155.9,-70.0"/><polygon class="c-s-r" points="190.5,-90.0 173.2,-80.0 173.2,-60.0 190.5,-70.0"/></g><g data-stage="5"><polygon class="c-m-t" points="155.9,-130.0 173.2,-120.0 155.9,-110.0 138.6,-120.0"/><polygon class="c-m-l" points="138.6,-120.0 155.9,-110.0 155.9,-90.0 138.6,-100.0"/><polygon class="c-m-r" points="173.2,-120.0 155.9,-110.0 155.9,-90.0 173.2,-100.0"/></g><g data-stage="6"><polygon class="c-m-t" points="155.9,-250.0 173.2,-240.0 155.9,-230.0 138.6,-240.0"/><polygon class="c-m-l" points="138.6,-240.0 155.9,-230.0 155.9,-210.0 138.6,-220.0"/><polygon class="c-m-r" points="173.2,-240.0 155.9,-230.0 155.9,-210.0 173.2,-220.0"/></g><g data-stage="6"><polygon class="c-m-l" points="155.9,-270.0 173.2,-260.0 173.2,-240.0 155.9,-250.0"/><polygon class="c-m-r" points="190.5,-270.0 173.2,-260.0 173.2,-240.0 190.5,-250.0"/></g><g data-stage="6"><polygon class="c-m-l" points="86.6,-150.0 103.9,-140.0 103.9,-120.0 86.6,-130.0"/><polygon class="c-m-r" points="121.2,-150.0 103.9,-140.0 103.9,-120.0 121.2,-130.0"/></g><g data-stage="6"><polygon class="c-m-t" points="173.2,-300.0 190.5,-290.0 173.2,-280.0 155.9,-290.0"/><polygon class="c-m-l" points="155.9,-290.0 173.2,-280.0 173.2,-260.0 155.9,-270.0"/><polygon class="c-m-r" points="190.5,-290.0 173.2,-280.0 173.2,-260.0 190.5,-270.0"/></g><g data-stage="6"><polygon class="c-m-t" points="103.9,-180.0 121.2,-170.0 103.9,-160.0 86.6,-170.0"/><polygon class="c-m-l" points="86.6,-170.0 103.9,-160.0 103.9,-140.0 86.6,-150.0"/><polygon class="c-m-r" points="121.2,-170.0 103.9,-160.0 103.9,-140.0 121.2,-150.0"/></g><g data-stage="6"><polygon class="c-m-l" points="69.3,-180.0 86.6,-170.0 86.6,-150.0 69.3,-160.0"/><polygon class="c-m-r" points="103.9,-180.0 86.6,-170.0 86.6,-150.0 103.9,-160.0"/></g><g data-stage="6"><polygon class="c-m-t" points="86.6,-210.0 103.9,-200.0 86.6,-190.0 69.3,-200.0"/><polygon class="c-m-l" points="69.3,-200.0 86.6,-190.0 86.6,-170.0 69.3,-180.0"/><polygon class="c-m-r" points="103.9,-200.0 86.6,-190.0 86.6,-170.0 103.9,-180.0"/></g><g data-stage="6"><polygon class="c-m-l" points="52.0,-210.0 69.3,-200.0 69.3,-180.0 52.0,-190.0"/><polygon class="c-m-r" points="86.6,-210.0 69.3,-200.0 69.3,-180.0 86.6,-190.0"/></g><g data-stage="6"><polygon class="c-m-t" points="69.3,-240.0 86.6,-230.0 69.3,-220.0 52.0,-230.0"/><polygon class="c-m-l" points="52.0,-230.0 69.3,-220.0 69.3,-200.0 52.0,-210.0"/><polygon class="c-m-r" points="86.6,-230.0 69.3,-220.0 69.3,-200.0 86.6,-210.0"/></g></svg></div>
+  </div>
+</section>
 
-  <section class="sp__row">
-    <h2>Where good ideas get stuck</h2>
+<div class="sp">
+  <section class="stuck">
+    <div class="photo"><img src="assets/photos/idea-notes-1400.webp" srcset="assets/photos/idea-notes-700.webp 700w, assets/photos/idea-notes-1400.webp 1400w" sizes="(max-width: 899px) 92vw, 44vw" width="1400" height="933" loading="lazy" decoding="async" alt="Someone leaning over a table, writing an idea on a yellow note"></div>
     <div class="said">
+      <h2>Where good ideas get stuck</h2>
       <p>You can explain your product to a friend in two minutes.</p>
-      <p>Then you ask for a quote, and the answer is a big number and a date months away. So the idea waits, or you spend the budget before you know if anyone wants it.</p>
+      <p>Then you ask for a quote, and the answer is <mark>a big number and a date months away</mark>. So the idea waits, or you spend the budget before you know if anyone wants it.</p>
       <p>Jinka gets you a real first version, so you can put it in front of people and find out.</p>
     </div>
   </section>
@@ -326,6 +363,15 @@ a.way:hover .arr { transform: translateX(5px); }
       <li><span class="steps__no">2</span><h3>Say yes twice</h3><p>Jinka writes up what it understood and waits for your approval. Then it draws every screen, and waits for you again.</p></li>
       <li><span class="steps__no">3</span><h3>Take it home</h3><p>It builds and tests for many hours. Then you download all the code, or we help you put it live.</p></li>
     </ol>
+  </section>
+
+  <section class="marks">
+    <div>
+      <h2>It asks before it builds.</h2>
+      <p>A good carpenter marks the wood before cutting it. Jinka works the same way.</p>
+      <p>You read the plan first, then look at every screen. Nothing moves on until you say yes.</p>
+    </div>
+    <div class="photo photo--right"><img src="assets/photos/mark-before-cut-1400.webp" srcset="assets/photos/mark-before-cut-700.webp 700w, assets/photos/mark-before-cut-1400.webp 1400w" sizes="(max-width: 899px) 92vw, 55vw" width="1400" height="934" loading="lazy" decoding="async" alt="A carpenter’s hands marking a piece of wood with a pencil"></div>
   </section>
 
   <section class="try" id="try" aria-label="Demo run">
@@ -384,8 +430,8 @@ a.way:hover .arr { transform: translateX(5px); }
         </div>
         <p class="run__state"><span id="state">Starting</span><span id="clock">00:00</span></p>
       </div>
-      <div class="run__floor on-dark">
-        <div class="run__art" id="art" aria-hidden="true"></div>
+      <div class="run__floor on-sun">
+        <div class="run__art" id="art"><p><span lang="te">జింక</span>, jinka, is Telugu for deer. This one gets built while you wait.</p></div>
         <div class="now">
           <div aria-live="polite">
             <p class="label" id="nowk">Right now</p>
@@ -445,6 +491,7 @@ a.way:hover .arr { transform: translateX(5px); }
         <a class="way" href="mailto:corporate@vishvex.com?subject=Jinka%20demo"><span class="way__title">Email</span><span class="way__text">corporate@vishvex.com</span><svg class="arr" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2.5 8h10M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></a>
         <div class="way"><span class="way__title">Office</span><span class="way__text">Begumpet, Hyderabad</span></div>
       </div>
+      <div class="photo"><img src="assets/photos/two-people-one-page-1400.webp" srcset="assets/photos/two-people-one-page-700.webp 700w, assets/photos/two-people-one-page-1400.webp 1400w" sizes="(max-width: 899px) 92vw, 520px" width="1400" height="1028" loading="lazy" decoding="async" alt="Two people writing on the same sheet of paper"></div>
     </div>
     <form class="form" id="contact-form" data-email="corporate@vishvex.com" novalidate>
       <label>Your name<input name="name" type="text" autocomplete="name" required></label>
@@ -460,7 +507,7 @@ a.way:hover .arr { transform: translateX(5px); }
 </main>
 
 <footer class="foot">
-  <div class="foot__word" aria-hidden="true">Vishvex</div>
+  <div class="foot__word" aria-hidden="true">Jinka</div>
   <div class="foot__row">
     <nav class="foot__nav" aria-label="Footer">
       <a href="https://www.vishvex.com/services/secure-by-default.html">Secure by default</a>
@@ -484,6 +531,7 @@ a.way:hover .arr { transform: translateX(5px); }
     </nav>
     <p class="foot__legal">&copy; 2026 Vishvex<br>Vishvex AI Solutions Pvt Ltd, Begumpet, Hyderabad<br><a href="mailto:corporate@vishvex.com">corporate@vishvex.com</a></p>
   </div>
+  <p class="foot__photos">Photos by <a href="https://unsplash.com/photos/person-holding-white-paper-near-white-ceramic-mug-on-brown-wooden-table-riX6HX3gCZk">Brands&amp;People</a>, <a href="https://unsplash.com/photos/person-marking-wooden-board-with-pencil-GfYA6q5ESLI">Craft Kitties</a> and <a href="https://unsplash.com/photos/person-writing-on-white-paper-Du6b8IjVwIg">Finde Zukunft</a> on Unsplash. They are stock photos, not our customers or our team.</p>
 </footer>
 
 <script>
@@ -601,9 +649,9 @@ a.way:hover .arr { transform: translateX(5px); }
     if(location.hash === "#building") show(true, true); else location.hash = "building";
   });
 
-  // ---------- view 2: the build. The block drawing from the top of the page goes up a stage at a time.
+  // ---------- view 2: the build. The block deer from the top of the page goes up a stage at a time; the red heart goes in last.
   var art = document.querySelector(".sp__art .iso").cloneNode(true);
-  $("art").appendChild(art);
+  $("art").prepend(art);
   var blocks = art.querySelectorAll("g");
   function raise(upTo){ blocks.forEach(function(g){ g.setAttribute("class", +g.dataset.stage <= upTo ? "in" : ""); }); }
 

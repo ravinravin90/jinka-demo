@@ -100,3 +100,17 @@ One brand colour only. No gradients.
   the top of each service page.
 - The demo run and its stage list exist only here. They use the same colours, lines and block drawing.
 - Back link on phones: 26 px of space below it. The main site uses the label's own margin.
+
+## Jinka's own touch
+
+Same family: the Vishvex header, menu links, font, paper and ink colours, spacing and footer layout.
+These parts belong to Jinka only:
+
+- Accent: marigold `#F2AE30`, with ink text on it. Small accent text on paper is `#8A5200`, accent on dark
+  is `#F6C667`. Vishvex red `#D9381E` stays only on the V mark and the deer's heart.
+- Opening block: full-width marigold. The first line of the headline is light (300), the second heavy (800).
+- The deer: "jinka" is Telugu for deer. It is a blackbuck drawn with the same stacked blocks as the main
+  site. In the demo run it is built a part at a time, and the red heart goes in at the last stage.
+- Photos of hands at work, each with a marigold block behind it. Sources and credits: `photos.md`.
+- Step numbers sit in marigold squares, and each step stands a little lower than the one before.
+- The header says "Vishvex | Jinka" (only "Vishvex" on phones), and the big footer word is "Jinka".
