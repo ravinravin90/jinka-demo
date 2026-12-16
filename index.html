@@ -35,7 +35,6 @@
   --dark-text: #C9C2B6;
   --pad: clamp(20px, 4.2vw, 64px);
   --max: 1360px;
-  --ph: var(--accent-deep);
   color-scheme: light;
   font-family: 'Bricolage', 'Segoe UI', system-ui, sans-serif;
   font-optical-sizing: auto;
@@ -89,24 +88,6 @@ h1 em { font-style: normal; color: var(--accent); }
 .on-dark .btn:disabled, .on-dark .btn:disabled:hover { background: none; color: var(--dark-text); box-shadow: inset 0 0 0 1px var(--dark-line); cursor: default; }
 .link { font: inherit; font-weight: 600; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; text-decoration-color: var(--accent); }
 .link:hover { color: var(--accent-deep); }
-
-/* ---------- placeholders (content still to come) */
-.ph {
-  display: inline; padding: 0.08em 0.45em; border-radius: 3px;
-  border: 1px dashed var(--ph); color: var(--ph);
-  background: repeating-linear-gradient(-45deg, transparent 0 6px, color-mix(in srgb, var(--ph) 10%, transparent) 6px 12px);
-  font-size: 0.86em; font-weight: 500; letter-spacing: 0; line-height: 1.7;
-  -webkit-box-decoration-break: clone; box-decoration-break: clone;
-}
-.ph b, .ph-box b { font-weight: 700; text-transform: uppercase; font-size: 0.78em; letter-spacing: 0.08em; margin-right: 0.35em; }
-.ph-box {
-  display: grid; place-items: center; text-align: center; padding: 16px;
-  border: 1px dashed var(--ph); border-radius: 8px; color: var(--ph);
-  background: repeating-linear-gradient(-45deg, transparent 0 10px, color-mix(in srgb, var(--ph) 8%, transparent) 10px 20px);
-  font-size: 0.9rem; font-weight: 500;
-}
-.ph-box--wide { aspect-ratio: 16 / 10; }
-.ph-box--portrait { aspect-ratio: 4 / 5; }
 
 /* ---------- header */
 .top {
@@ -218,17 +199,6 @@ h1 em { font-style: normal; color: var(--accent); }
 .run__foot p { max-width: 46em; color: var(--ink-soft); overflow-wrap: anywhere; }
 .run__foot p + p { margin-top: 8px; }
 
-/* ---------- the example and the founder */
-.example { display: grid; gap: 30px; }
-.example dl { display: grid; }
-.example dl > div { display: grid; grid-template-columns: 10.5rem 1fr; gap: 6px 18px; align-items: baseline; padding: 16px 0; border-top: 1px solid var(--line); }
-.example dl > div:last-child { border-bottom: 1px solid var(--line); }
-.example dt { font-weight: 700; }
-.founder { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: start; }
-.founder p { font-size: clamp(1.125rem, 1.5vw, 1.375rem); line-height: 1.5; max-width: 34em; }
-.founder p + p { margin-top: 0.9em; }
-.founder .founder__sign { font-size: 1.0625rem; font-weight: 600; margin-top: 1.5em; }
-
 /* ---------- contact */
 .contact { padding: clamp(80px, 11vw, 170px) var(--pad); background: var(--ink); color: var(--paper); }
 .contact__grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(36px, 6vw, 110px); max-width: var(--max); margin-inline: auto; }
@@ -295,9 +265,8 @@ a.way:hover .arr { transform: translateX(5px); }
   .foot__legal { grid-column: 1 / -1; text-align: left; }
 }
 @media (max-width: 560px) {
-  .ask__go, .founder, .run__foot, .example dl > div { grid-template-columns: 1fr; }
+  .ask__go, .run__foot { grid-template-columns: 1fr; }
   .ask__go .btn { width: 100%; }
-  .founder .ph-box { max-width: 180px; }
 }
 @media (max-width: 420px) {
   .top__cta { padding: 0 14px; }
@@ -443,21 +412,11 @@ a.way:hover .arr { transform: translateX(5px); }
     </div>
   </section>
 
-  <!-- REAL EXAMPLE STILL TO COME. Fill every "Placeholder" below with a product Jinka really built,
-       with the customer's permission. Do not invent one. -->
-  <section class="sp__row" id="example">
+  <section class="sp__row safe">
+    <h2>Security comes first</h2>
     <div>
-      <h2>One real example</h2>
-      <p class="note">One product Jinka built, from the first description to the people using it.</p>
-    </div>
-    <div class="example">
-      <div class="ph-box ph-box--wide"><span><b>Placeholder</b> screenshot of a product Jinka built</span></div>
-      <dl>
-        <div><dt>Who asked for it</dt><dd><span class="ph"><b>Placeholder</b> customer, with their permission</span></dd></div>
-        <div><dt>What they wrote</dt><dd><span class="ph"><b>Placeholder</b> a line or two from their own description</span></dd></div>
-        <div><dt>What came back</dt><dd><span class="ph"><b>Placeholder</b> what was delivered, and how long it took</span></dd></div>
-        <div><dt>Where it is now</dt><dd><span class="ph"><b>Placeholder</b> who uses it today, with a link</span></dd></div>
-      </dl>
+      <p>The same rule as every job at Vishvex. Access is limited, a person approves what matters, every action is logged, and your data stays in your control.</p>
+      <p><a class="link" href="https://www.vishvex.com/services/secure-by-default.html">How we secure every job</a></p>
     </div>
   </section>
 
@@ -471,27 +430,6 @@ a.way:hover .arr { transform: translateX(5px); }
       <div class="fit__not">
         <h3>Not the right fit if</h3>
         <ul><li>You only need a small change to software you already run.</li></ul>
-      </div>
-    </div>
-  </section>
-
-  <section class="sp__row safe">
-    <h2>Security comes first</h2>
-    <div>
-      <p>The same rule as every job at Vishvex. Access is limited, a person approves what matters, every action is logged, and your data stays in your control.</p>
-      <p><a class="link" href="https://www.vishvex.com/services/secure-by-default.html">How we secure every job</a></p>
-    </div>
-  </section>
-
-  <section class="sp__row">
-    <h2>A note from the founder</h2>
-    <div class="founder">
-      <div class="ph-box ph-box--portrait"><span><b>Placeholder</b> founder photo</span></div>
-      <div>
-        <p>If you have carried an idea around for a while, you already know a lot about it. You know who it is for, what it should do first, and what would annoy you about it. That is the part nobody else can do for you.</p>
-        <p>The building is the part we gave to Jinka. It stops twice and asks you, and that is on purpose. It is your product, and a wrong guess costs you more than a short wait.</p>
-        <p>Bring the idea, even if it is half a page. If Jinka is the wrong tool for it, we will tell you on the first call.</p>
-        <p class="founder__sign"><span class="ph"><b>Placeholder</b> founder name</span><br>Founder, Vishvex</p>
       </div>
     </div>
   </section>

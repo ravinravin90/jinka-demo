@@ -43,7 +43,7 @@ It is free to use and share under the SIL Open Font License (https://scripts.sil
 | Block drawing, light | `#FFFDF9` `#D3CCBE` `#E6E0D4` |
 | Block drawing, brand | `#EE5C3F` `#B02A13` `#D9381E` |
 
-One brand colour only. No gradients, apart from the fine stripes that mark a placeholder.
+One brand colour only. No gradients.
 
 ## Spacing and width
 
@@ -55,7 +55,7 @@ One brand colour only. No gradients, apart from the fine stripes that mark a pla
 
 ## Corners and shadows
 
-- Buttons and fields 6 px, placeholders 8 px, panels 10 px, large dark blocks 12 px.
+- Buttons and fields 6 px, panels 10 px, large dark blocks 12 px.
 - Almost no shadow: a 1 px line under panels and under the scrolled header.
 
 ## Header, menu and footer
@@ -79,7 +79,6 @@ One brand colour only. No gradients, apart from the fine stripes that mark a pla
 - No stock photos and no icons. The only art is drawings made of stacked blocks in ink, cream and one
   red block.
 - Lists use small red squares, not icons or emoji.
-- Missing photos and facts show as a dashed, striped box marked "Placeholder". They are never invented.
 
 ## Tone of the words
 
