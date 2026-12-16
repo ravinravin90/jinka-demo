@@ -1,777 +1,603 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Jinka Product Builder</title>
-<meta name="description" content="Describe a product or upload your requirements spec, and press Build product.">
+<title>Jinka builds your product | Vishvex</title>
+<meta name="description" content="Jinka is for founders and small teams who know what they want built and have nobody to build it. Describe it in plain words, approve the plan, and get back working software with the full source code.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#05060A">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#F2EEE6">
+<link rel="preload" href="assets/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -8 28 28'%3E%3Cpath d='M0 0h4v4H0zM16 0h4v4h-4zM4 4h4v4H4zM12 4h4v4h-4zM8 8h4v4H8z' fill='%23D9381E'/%3E%3C/svg%3E">
 <style>
-/* Jinka demo page, 3D version. One file, no server, no library, nothing sent anywhere.
-   The whole page sits on one live 3D scene (the <canvas id="scene">, drawn with the browser's
-   own WebGL). Thousands of points of light take the shape of what is being built and re-form
-   at every stage. The words and the form float over it on glass panels.
-   Colours and fonts follow the Jinka deck: near-black, amber, gold, mint, violet; Space Grotesk + Inter.
-   If the browser has no WebGL the page still works on a plain dark background (class "no3d").
-   Dark theme only, by choice. */
-:root{
-  color-scheme:dark;
-  --ink:#05060A; --text:#EEF0F6; --muted:#A3AABD; --dim:#737A8E;
-  --amber:#FF7A1A; --gold:#FFB547; --mint:#3EE6C1; --violet:#8B7BFF;
-  --line:rgba(255,255,255,.11); --line2:rgba(255,255,255,.065);
-  --glass:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.022));
-  --head:"Space Grotesk",Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-[hidden]{display:none!important}
-html{-webkit-text-size-adjust:100%}
-body{min-height:100vh;display:flex;flex-direction:column;background:var(--ink);color:var(--text);
-  font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
-#stage{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;overflow:hidden;z-index:0;pointer-events:none}
-#scene{position:absolute;left:0;bottom:0;width:100%;height:100%;display:block}
-.no3d #stage{display:none}
-.no3d body{background:
-  radial-gradient(900px 620px at 74% 40%,rgba(255,122,26,.17),transparent 62%),
-  radial-gradient(700px 520px at 16% 86%,rgba(139,123,255,.13),transparent 60%),var(--ink)}
-.site-header,main,footer{position:relative;z-index:1}
-.wrap{width:100%;max-width:1240px;margin:0 auto;padding:0 32px}
-main{flex:1;display:flex;flex-direction:column}
-section{flex:1;display:flex;flex-direction:column;scroll-margin-top:100vh}
-button{font-family:inherit}
-:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+/* Look copied from www.vishvex.com so this page stands on its own.
+   What each value is and where it came from: notes/style-from-vishvex.md */
 
-/* ---------- top bar */
-.site-header .wrap{display:flex;align-items:center;justify-content:space-between;height:66px}
-.brand{display:flex;align-items:center;gap:11px;font:700 19px/1 var(--head);letter-spacing:-.02em}
-.mark{width:26px;height:26px;border-radius:8px;
-  background:conic-gradient(from 210deg,var(--amber),var(--gold),var(--mint),var(--violet),var(--amber));
-  box-shadow:0 0 26px rgba(255,122,26,.6)}
-.badge{display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 13px;border-radius:999px;
-  border:1px solid var(--line);background:rgba(255,255,255,.045);font:600 12px/1 Inter,sans-serif;
-  letter-spacing:.03em;color:var(--text);white-space:nowrap}
-.badge.amber{color:var(--gold);border-color:rgba(255,181,71,.42);background:rgba(255,122,26,.10);
-  letter-spacing:.16em;text-transform:uppercase;font-size:11px}
-.badge.live{color:var(--mint);border-color:rgba(62,230,193,.36);background:rgba(62,230,193,.08)}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--mint);animation:ping 1.6s ease-out infinite}
-.dot.still{animation:none}
-#clock{font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:.04em}
-@keyframes ping{0%{box-shadow:0 0 0 0 rgba(62,230,193,.65)}100%{box-shadow:0 0 0 10px rgba(62,230,193,0)}}
+@font-face {
+  font-family: 'Bricolage';
+  src: url('assets/fonts/bricolage-grotesque.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+}
 
-/* ---------- shared pieces */
-.eyebrow{font:600 12px/1 Inter,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:var(--amber)}
-h1{font:700 clamp(44px,5.6vw,78px)/.96 var(--head);letter-spacing:-.045em;margin:16px 0 18px;text-wrap:balance}
-h1 i{font-style:normal;display:inline-block;color:var(--gold);
-  background:linear-gradient(100deg,var(--amber),var(--gold) 58%,#FFE6B0);-webkit-background-clip:text;background-clip:text;
-  -webkit-text-fill-color:transparent}
-.lead{color:var(--muted);font-size:17.5px;max-width:31em}
-.glass{background:var(--glass);border:1px solid var(--line);border-radius:20px;
-  box-shadow:0 40px 90px -40px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.10);
-  -webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%)}
-.no3d .glass{background:rgba(16,19,27,.9)}
-.button{display:inline-flex;align-items:center;justify-content:center;gap:10px;font:700 16px/1 var(--head);
-  letter-spacing:-.01em;color:#1B0E02;background:linear-gradient(135deg,#FF7A1A,#FFB547);border:0;border-radius:14px;
-  padding:0 26px;height:52px;cursor:pointer;white-space:nowrap;
-  box-shadow:0 14px 44px -10px rgba(255,122,26,.8),inset 0 1px 0 rgba(255,255,255,.55);
-  transition:transform .15s,box-shadow .2s,filter .2s}
-.button:hover{transform:translateY(-2px);filter:brightness(1.08);
-  box-shadow:0 22px 60px -10px rgba(255,122,26,.95),inset 0 1px 0 rgba(255,255,255,.55)}
-.button:active{transform:translateY(0)}
-.button.secondary{color:var(--text);background:rgba(255,255,255,.06);border:1px solid var(--line);box-shadow:none;
-  font-weight:600;font-size:14px;height:44px;padding:0 18px}
-.button.secondary:hover{background:rgba(255,255,255,.11);box-shadow:none;filter:none}
-/* the window the 3D form shows through; the scene follows it around the page */
-.spot{min-height:260px}
+:root {
+  --accent: #D9381E;
+  --accent-deep: #B02A13;
+  --accent-light: #FF8A72;
+  --paper: #F2EEE6;
+  --panel: #FBF8F2;
+  --ink: #171512;
+  --ink-soft: #2A2723;
+  --muted: #645E55;
+  --line: #D6CFC2;
+  --field: #8C8477;
+  --dark-line: #45403A;
+  --dark-text: #C9C2B6;
+  --pad: clamp(20px, 4.2vw, 64px);
+  --max: 1360px;
+  --ph: var(--accent-deep);
+  color-scheme: light;
+  font-family: 'Bricolage', 'Segoe UI', system-ui, sans-serif;
+  font-optical-sizing: auto;
+}
 
-/* ---------- view 1: build a product */
-.split{display:grid;grid-template-columns:minmax(0,548px) minmax(0,1fr);gap:28px;align-items:stretch;
-  padding-top:14px;padding-bottom:30px;flex:1}
-.pitch{display:flex;flex-direction:column;justify-content:center}
-.side{display:flex;flex-direction:column;min-height:480px}
-.side .spot{flex:1}
-.form{margin-top:24px;padding:20px}
-.tabs{display:inline-flex;padding:4px;border-radius:12px;background:rgba(0,0,0,.38);border:1px solid var(--line2);margin-bottom:16px}
-.tabs button{font:600 14px/1 Inter,sans-serif;color:var(--muted);background:none;border:0;border-radius:9px;padding:10px 16px;cursor:pointer}
-.tabs button.on{color:var(--text);background:rgba(255,255,255,.11);box-shadow:inset 0 1px 0 rgba(255,255,255,.13)}
-label.l{display:block;font:600 11px/1 Inter,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);margin-bottom:9px}
-textarea,input[type=text]{width:100%;font:inherit;font-size:15px;color:var(--text);background:rgba(3,4,8,.6);
-  border:1px solid var(--line);border-radius:13px;padding:13px 15px;outline:none;transition:border-color .2s,box-shadow .2s}
-textarea{min-height:104px;resize:vertical;line-height:1.55;display:block}
-input[type=text]{height:52px;padding-top:0;padding-bottom:0}
-::placeholder{color:#7C8398;opacity:1}
-textarea:focus,input[type=text]:focus{border-color:rgba(255,181,71,.75);
-  box-shadow:0 0 0 4px rgba(255,122,26,.16),0 0 44px -6px rgba(255,122,26,.4)}
-.examples{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px;align-items:center}
-.examples button{font:500 12.5px/1 Inter,sans-serif;color:var(--gold);background:rgba(255,181,71,.07);
-  border:1px solid rgba(255,181,71,.26);border-radius:999px;padding:8px 12px;cursor:pointer;transition:background .2s}
-.examples button:hover{background:rgba(255,181,71,.17)}
-.examples .hint{font-size:12.5px;color:var(--dim)}
-.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end;margin-top:16px}
-.err{color:#FF9A9A;font-size:13.5px;margin-top:11px}
-.err:empty{display:none}
-.gets{padding-top:6px}
-.gets ul{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}
-.gets li{position:relative;font:500 13px/1 Inter,sans-serif;color:var(--text);padding:9px 14px 9px 30px;border-radius:999px;
-  border:1px solid var(--line);background:rgba(12,14,22,.6)}
-.gets li::before{content:"";position:absolute;left:13px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;
-  background:var(--mint);box-shadow:0 0 10px var(--mint)}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+[hidden] { display: none !important; }
+img, svg { display: block; max-width: 100%; }
+a { color: inherit; }
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+[id] { scroll-margin-top: 84px; }
 
-/* ---------- view 2: product building */
-.build{display:flex;flex-direction:column;flex:1;padding-top:10px;padding-bottom:22px}
-.top{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap}
-#building h1{font-size:clamp(30px,3.5vw,50px);line-height:1.03;margin:12px 0 0}
-.badges{display:flex;gap:8px;padding-bottom:5px}
-.theatre{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(290px,.7fr);gap:22px;margin-top:10px;flex:1;align-items:center}
-.theatre .spot{align-self:stretch;min-height:338px;position:relative}
-.theatre .spot::before,.theatre .spot::after{content:"";position:absolute;width:20px;height:20px;border:1px solid rgba(255,255,255,.24)}
-.theatre .spot::before{left:0;top:6px;border-right:0;border-bottom:0}
-.theatre .spot::after{right:0;bottom:6px;border-left:0;border-top:0}
-.now{padding:22px 24px;min-height:338px;display:flex;flex-direction:column;justify-content:center}
-.now .eyebrow{display:flex;align-items:center;gap:9px;color:var(--mint)}
-.pulse{width:8px;height:8px;border-radius:50%;background:var(--mint);animation:ping 1.6s ease-out infinite}
-#building:has(.dot.still) .pulse{animation:none}
-.now h2{font:700 25px/1.14 var(--head);letter-spacing:-.03em;margin:13px 0 4px}
-.now p{color:var(--muted);font-size:15px;margin-top:8px}
-.now ul{list-style:none;margin-top:10px}
-.now li{position:relative;padding:10px 0 10px 22px;border-top:1px solid var(--line2);font-size:14.5px;color:#D9DDE8;animation:rise .5s both}
-.now li:nth-child(2){animation-delay:.07s}.now li:nth-child(3){animation-delay:.14s}.now li:nth-child(4){animation-delay:.21s}
-.now li::before{content:"";position:absolute;left:2px;top:18px;width:7px;height:7px;border-radius:50%;
-  background:var(--amber);box-shadow:0 0 10px var(--amber)}
-@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-/* a finished run: download the project files, or deploy */
-.now li.ok::before{background:var(--mint);box-shadow:0 0 10px var(--mint)}
-.now li.still{animation:none}
-.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
-.acts .button{width:100%;height:48px;padding:0 10px;font-size:15px}
-.button.mint{color:#03251D;background:linear-gradient(135deg,#3EE6C1,#9AF7E0);
-  box-shadow:0 14px 44px -12px rgba(62,230,193,.75),inset 0 1px 0 rgba(255,255,255,.6)}
-.button.mint:hover{box-shadow:0 22px 60px -12px rgba(62,230,193,.9),inset 0 1px 0 rgba(255,255,255,.6)}
-.button:disabled{opacity:.62;cursor:default;transform:none;filter:none}
-.now .actmsg{grid-column:1/-1;font-size:13px;color:var(--dim);margin-top:2px;min-height:1.5em}
-.addr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:12px}
-.addr code{font:500 13.5px/1.3 var(--mono);color:var(--mint);border:1px solid rgba(62,230,193,.36);
-  background:rgba(62,230,193,.08);border-radius:10px;padding:9px 12px;word-break:break-all}
-.addr small{font:600 10px/1 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
-.stations{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px;margin-top:14px}
-.st{position:relative;padding:14px 12px 12px;border-radius:14px;border:1px solid var(--line2);background:rgba(12,14,22,.62);
-  overflow:hidden}
-.st::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:rgba(255,255,255,.09)}
-.st.done::before{background:var(--mint);box-shadow:0 0 14px var(--mint)}
-.st.active{border-color:rgba(255,181,71,.55);background:linear-gradient(180deg,rgba(255,122,26,.19),rgba(255,122,26,.035));
-  box-shadow:0 18px 50px -20px rgba(255,122,26,.8)}
-.st.active::before{background:linear-gradient(90deg,rgba(255,122,26,.5),#FFE6B0,rgba(255,122,26,.5));background-size:200% 100%;
-  animation:sweep 1.3s linear infinite}
-@keyframes sweep{from{background-position:200% 0}to{background-position:0 0}}
-.st .ring{display:none}
-.st .n{font:600 11px/1 var(--mono);letter-spacing:.08em;color:var(--dim)}
-.st.done .n{color:var(--mint)}.st.active .n{color:var(--gold)}
-.st .t{font:600 13px/1.26 var(--head);margin-top:9px;min-height:2.52em;color:var(--text)}
-.st.upcoming .t{color:#8D94A8}
-.st .s{font:600 10px/1 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;margin-top:8px;color:var(--dim)}
-.st.done .s{color:var(--mint)}.st.active .s{color:var(--gold)}
-.brief{margin-top:14px;font-size:14px;line-height:1.55;color:var(--muted);max-width:92ch}
-.brief b{font:600 11px/1 Inter,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);margin-right:10px}
-.foot-row{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:14px;flex-wrap:wrap}
-.foot-row small{color:var(--dim);font-size:13px}
-footer .wrap{padding-top:10px;padding-bottom:16px;color:var(--dim);font-size:13px}
+h1, h2, h3 { font-weight: 700; letter-spacing: -0.03em; line-height: 1.02; text-wrap: balance; }
+h1 { font-size: clamp(2.6rem, 6.4vw, 6rem); letter-spacing: -0.04em; line-height: 0.98; }
+h2 { font-size: clamp(2rem, 3.9vw, 3.6rem); }
+h3 { font-size: 1.35rem; letter-spacing: -0.02em; line-height: 1.15; }
+h1 em { font-style: normal; color: var(--accent); }
 
-/* ---------- narrow screens */
-@media (max-width:1060px){
-  .theatre{grid-template-columns:1fr;gap:6px}
-  .theatre .spot{min-height:300px}
-  .now{min-height:0}
-  .stations{grid-template-columns:repeat(4,minmax(0,1fr))}
+.label { font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); margin-bottom: 18px; }
+.lede { font-size: clamp(1.0625rem, 1.35vw, 1.3rem); line-height: 1.5; color: var(--ink-soft); max-width: 34em; }
+.skip { position: absolute; left: -999px; top: 8px; background: var(--ink); color: var(--paper); padding: 10px 14px; z-index: 100; }
+.skip:focus { left: 8px; }
+
+/* ---------- buttons and links */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 12px;
+  min-height: 54px; padding: 0 26px;
+  background: var(--accent); color: #fff;
+  font: inherit; font-weight: 600; font-size: 1.0625rem; letter-spacing: -0.01em;
+  text-decoration: none; border: 0; border-radius: 6px; cursor: pointer;
+  transition: background .2s, transform .2s;
 }
-@media (max-width:900px){
-  .wrap{padding:0 20px}
-  .split{display:flex;flex-direction:column;gap:0;padding-top:4px}
-  .pitch,.side{display:contents}
-  .split .spot{order:2;flex:none;height:250px;min-height:0;margin:2px 0}
-  .form{order:3;margin-top:6px}
-  .gets{order:4;padding-top:22px}
-  .lead{font-size:16.5px}
-  .theatre .spot{min-height:270px}
-  .now{min-height:300px;justify-content:flex-start}
+.btn:hover { background: var(--ink); }
+.btn:active { transform: translateY(1px); }
+.btn .arr { transition: transform .2s; }
+.btn:hover .arr { transform: translateX(4px); }
+.btn--small { min-height: 42px; padding: 0 18px; font-size: 0.9375rem; }
+.on-dark .btn:hover { background: var(--paper); color: var(--ink); }
+.on-dark .btn--line { background: none; box-shadow: inset 0 0 0 1px #8A8377; }
+.on-dark .btn:disabled, .on-dark .btn:disabled:hover { background: none; color: var(--dark-text); box-shadow: inset 0 0 0 1px var(--dark-line); cursor: default; }
+.link { font: inherit; font-weight: 600; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; text-decoration-color: var(--accent); }
+.link:hover { color: var(--accent-deep); }
+
+/* ---------- placeholders (content still to come) */
+.ph {
+  display: inline; padding: 0.08em 0.45em; border-radius: 3px;
+  border: 1px dashed var(--ph); color: var(--ph);
+  background: repeating-linear-gradient(-45deg, transparent 0 6px, color-mix(in srgb, var(--ph) 10%, transparent) 6px 12px);
+  font-size: 0.86em; font-weight: 500; letter-spacing: 0; line-height: 1.7;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
 }
-@media (min-width:600px) and (max-width:900px){
-  .split .spot{height:360px}
-  .theatre .spot{min-height:380px}
+.ph b, .ph-box b { font-weight: 700; text-transform: uppercase; font-size: 0.78em; letter-spacing: 0.08em; margin-right: 0.35em; }
+.ph-box {
+  display: grid; place-items: center; text-align: center; padding: 16px;
+  border: 1px dashed var(--ph); border-radius: 8px; color: var(--ph);
+  background: repeating-linear-gradient(-45deg, transparent 0 10px, color-mix(in srgb, var(--ph) 8%, transparent) 10px 20px);
+  font-size: 0.9rem; font-weight: 500;
 }
-@media (max-width:900px),(pointer:coarse){
-  textarea,input[type=text]{font-size:16px}   /* under 16px an iPhone zooms the page when you tap a box */
-  .examples button{padding:11px 14px;font-size:13px}
-  .tabs button{padding:12px 18px}
+.ph-box--wide { aspect-ratio: 16 / 10; }
+.ph-box--portrait { aspect-ratio: 4 / 5; }
+
+/* ---------- header */
+.top {
+  position: fixed; inset: 0 0 auto 0; z-index: 50;
+  display: flex; align-items: center; gap: 28px;
+  height: 68px; padding: 0 var(--pad);
+  transition: background .25s, box-shadow .25s;
 }
-@media (max-width:560px){
-  .row{grid-template-columns:1fr}
-  .row .button{width:100%}
-  .stations{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .st .t{min-height:0}
-  .foot-row .button{width:100%}
-  .now{padding:20px}
-  #building.over .now{order:-1;min-height:0;margin-top:14px}   /* run over: the two options come first, on screen without scrolling */
-  #building.over .theatre .spot{min-height:300px}
+.top.scrolled { background: var(--paper); box-shadow: 0 1px 0 var(--line); }
+.brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.35rem; letter-spacing: -0.03em; text-decoration: none; margin-right: auto; }
+.brand__mark { color: var(--accent); }
+.nav { display: flex; gap: 30px; }
+.nav a { text-decoration: none; font-weight: 500; font-size: 0.9875rem; padding: 8px 0; position: relative; }
+.nav a::after { content: ''; position: absolute; left: 0; right: 0; bottom: 2px; height: 2px; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform .2s; }
+.nav a:hover::after { transform: scaleX(1); }
+.menu-btn { display: none; font: inherit; font-weight: 600; font-size: 0.9375rem; background: none; border: 1px solid var(--ink); border-radius: 6px; height: 42px; padding: 0 14px; color: var(--ink); cursor: pointer; }
+
+/* ---------- block drawing */
+.iso polygon { stroke: var(--art-line, var(--paper)); stroke-width: 0.9; stroke-linejoin: round; }
+.c-m-t { fill: #3D3934; } .c-m-l { fill: #1D1B18; } .c-m-r { fill: #2C2925; }
+.c-s-t { fill: #FFFDF9; } .c-s-l { fill: #D3CCBE; } .c-s-r { fill: #E6E0D4; }
+.c-a-t { fill: #EE5C3F; } .c-a-l { fill: #B02A13; } .c-a-r { fill: #D9381E; }
+.on-dark .c-m-t { fill: #6A645B; } .on-dark .c-m-l { fill: #3B3732; } .on-dark .c-m-r { fill: #4C4741; }
+
+.plot { fill: none; }
+
+/* ---------- page rows */
+.sp { padding: 0 var(--pad); max-width: calc(var(--max) + 2 * var(--pad)); margin-inline: auto; }
+.sp__hero { display: grid; grid-template-columns: 1.15fr 1fr; gap: 40px; align-items: center; min-height: min(100svh, 860px); padding: 120px 0 70px; }
+.back { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; font-size: 0.9375rem; text-decoration: none; margin-bottom: 44px; }
+.back .arr { transform: rotate(180deg); transition: transform .2s; }
+.back:hover .arr { transform: rotate(180deg) translateX(4px); }
+.sp__hero .lede { margin: 28px 0 34px; }
+.hero__cta { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 30px; }
+.sp__art { display: grid; place-items: center; }
+.sp__art .iso { width: min(100%, 440px); height: auto; animation: bob 7s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateY(-12px); } }
+.sp__row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 24px 60px; padding: clamp(44px, 6vw, 88px) 0; border-top: 1px solid var(--line); }
+.sp__row h2 { font-size: clamp(1.7rem, 2.8vw, 2.5rem); }
+.note { margin-top: 14px; color: var(--muted); max-width: 22em; }
+
+.said p { font-size: clamp(1.3rem, 2.2vw, 1.9rem); font-weight: 600; letter-spacing: -0.025em; line-height: 1.25; max-width: 27em; }
+.said p + p { margin-top: 0.85em; }
+.fit { display: grid; grid-template-columns: 1.3fr 1fr; gap: 20px; }
+.fit > div { background: var(--panel); border-radius: 10px; padding: clamp(20px, 2.4vw, 32px); }
+.fit h3 { margin-bottom: 16px; }
+.fit li { padding: 10px 0; border-top: 1px solid var(--line); }
+.fit .fit__not { background: transparent; border: 1px solid var(--line); }
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px 24px; }
+.steps li { border-top: 2px solid var(--ink); padding-top: 16px; }
+.steps__no { display: block; font-weight: 700; font-size: 2.6rem; letter-spacing: -0.04em; line-height: 1; color: var(--accent); margin-bottom: 14px; }
+.steps p { margin-top: 8px; color: var(--ink-soft); }
+.safe p { font-size: 1.125rem; color: var(--ink-soft); max-width: 36em; }
+.safe p + p { margin-top: 20px; color: var(--ink); }
+
+/* ---------- the demo run */
+.try { padding: clamp(44px, 6vw, 88px) 0; border-top: 1px solid var(--line); }
+.try__head { display: grid; grid-template-columns: 1.25fr 1fr; gap: 24px 64px; align-items: end; margin-bottom: clamp(28px, 4vw, 52px); }
+.try__head > p { font-size: 1.125rem; color: var(--ink-soft); max-width: 28em; padding-bottom: 6px; }
+.try__grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 80px); align-items: start; }
+.ask { display: grid; gap: 20px; background: var(--panel); border-radius: 10px; padding: clamp(20px, 2.8vw, 40px); box-shadow: 0 1px 0 var(--line); }
+.kinds { display: flex; gap: 26px; border-bottom: 1px solid var(--line); }
+.kinds button { font: inherit; font-weight: 600; color: var(--muted); background: none; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; padding: 6px 0 12px; min-height: 44px; cursor: pointer; }
+.kinds button[aria-pressed="true"] { color: var(--ink); border-color: var(--accent); }
+.field { display: grid; gap: 8px; }
+.field label { font-weight: 600; font-size: 0.9375rem; }
+.field small, .hint { font-weight: 400; font-size: 0.9375rem; color: var(--muted); }
+.ask textarea, .ask input[type="text"] { font: inherit; color: var(--ink); background: #fff; border: 1px solid var(--field); border-radius: 6px; padding: 14px 16px; width: 100%; }
+.ask textarea { resize: vertical; min-height: 148px; }
+.ask ::placeholder { color: #756E64; opacity: 1; }
+.ask textarea:focus, .ask input:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: transparent; }
+.tries { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 22px; font-size: 0.9375rem; }
+.tries .link { min-height: 36px; text-underline-offset: 5px; }
+.ask__go { display: grid; grid-template-columns: 1fr auto; gap: 18px; align-items: end; }
+.run__foot .link { justify-self: start; }
+.err:empty { margin-top: -20px; }
+.err { color: var(--accent-deep); font-weight: 600; font-size: 0.9375rem; }
+.get { display: grid; gap: 14px; margin-top: 18px; }
+.get li { position: relative; padding-left: 34px; font-size: 1.125rem; }
+.get li::before { content: ''; position: absolute; left: 0; top: 0.5em; width: 12px; height: 12px; background: var(--accent); }
+
+.run__top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 18px 40px; margin-bottom: clamp(24px, 3vw, 40px); }
+.run__top h2 { overflow-wrap: anywhere; max-width: 18em; }
+.run__top h2:focus { outline: none; }
+.run__state { display: flex; gap: 18px; font-weight: 600; }
+.run__state span:first-child { color: var(--accent-deep); }
+#clock { font-variant-numeric: tabular-nums; }
+.run__floor { display: grid; grid-template-columns: 1fr 1.15fr; gap: clamp(24px, 5vw, 80px); align-items: center; background: var(--ink); color: var(--paper); border-radius: 12px; padding: clamp(24px, 4.4vw, 64px); min-height: 420px; --art-line: var(--ink); }
+.run__art { display: grid; place-items: center; }
+.run__art .iso { width: min(100%, 320px); height: auto; overflow: visible; }
+.run__art g { opacity: 0; transform: translateY(-46px); transition: opacity .5s ease, transform .7s cubic-bezier(.2, .7, .2, 1); }
+.run__art g.in { opacity: 1; transform: none; }
+.run__art .plot { fill: none; stroke: #5A544B; stroke-width: 1; }
+.now h3 { font-size: clamp(1.6rem, 2.6vw, 2.3rem); letter-spacing: -0.03em; line-height: 1.06; overflow-wrap: anywhere; }
+.now .label { color: #B5AEA2; }
+.now > p:not(.label) { margin-top: 14px; color: var(--dark-text); max-width: 32em; }
+.now ul { margin-top: 20px; border-top: 1px solid var(--dark-line); }
+.now li { padding: 12px 0; border-bottom: 1px solid var(--dark-line); color: var(--paper); }
+.now__addr { display: block; margin-top: 18px; font: inherit; font-weight: 600; font-size: 1.125rem; overflow-wrap: anywhere; color: var(--accent-light); }
+.acts { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 26px; }
+.stations { display: grid; grid-template-columns: repeat(4, 1fr); gap: 26px 20px; margin-top: 30px; }
+.stations li { border-top: 2px solid var(--line); padding-top: 12px; color: var(--muted); }
+.stations b { display: block; font-weight: 600; line-height: 1.25; }
+.stations small { font-size: 0.875rem; }
+.stations .done { border-color: var(--ink); color: var(--ink); }
+.stations .active { border-color: var(--accent); color: var(--ink); }
+.stations .active small { color: var(--accent-deep); font-weight: 600; }
+.run__foot { display: grid; grid-template-columns: 1fr auto; gap: 18px 40px; align-items: start; margin-top: 34px; padding-top: 22px; border-top: 1px solid var(--line); }
+.run__foot p { max-width: 46em; color: var(--ink-soft); overflow-wrap: anywhere; }
+.run__foot p + p { margin-top: 8px; }
+
+/* ---------- the example and the founder */
+.example { display: grid; gap: 30px; }
+.example dl { display: grid; }
+.example dl > div { display: grid; grid-template-columns: 10.5rem 1fr; gap: 6px 18px; align-items: baseline; padding: 16px 0; border-top: 1px solid var(--line); }
+.example dl > div:last-child { border-bottom: 1px solid var(--line); }
+.example dt { font-weight: 700; }
+.founder { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: start; }
+.founder p { font-size: clamp(1.125rem, 1.5vw, 1.375rem); line-height: 1.5; max-width: 34em; }
+.founder p + p { margin-top: 0.9em; }
+.founder .founder__sign { font-size: 1.0625rem; font-weight: 600; margin-top: 1.5em; }
+
+/* ---------- contact */
+.contact { padding: clamp(80px, 11vw, 170px) var(--pad); background: var(--ink); color: var(--paper); }
+.contact__grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(36px, 6vw, 110px); max-width: var(--max); margin-inline: auto; }
+.contact .label { color: #B5AEA2; }
+.contact__lede { margin-top: 22px; font-size: 1.125rem; color: var(--dark-text); max-width: 30em; }
+.ways { margin-top: 40px; border-top: 1px solid var(--dark-line); }
+.way { display: grid; grid-template-columns: 8.5rem 1fr auto; gap: 16px; align-items: center; padding: 20px 0; border-bottom: 1px solid var(--dark-line); text-decoration: none; }
+.way__title { font-weight: 700; font-size: 1.125rem; }
+.way__text { color: var(--dark-text); overflow-wrap: anywhere; }
+a.way:hover .way__title { color: var(--accent-light); }
+a.way .arr { transition: transform .2s; }
+a.way:hover .arr { transform: translateX(5px); }
+.form { display: grid; gap: 18px; align-content: start; }
+.form label { display: grid; gap: 8px; font-weight: 600; font-size: 0.9375rem; }
+.form small { font-weight: 400; color: #B5AEA2; }
+.form input, .form textarea { font: inherit; font-size: 1.0625rem; color: var(--paper); background: #211E1A; border: 1px solid #7D766B; border-radius: 6px; padding: 14px 16px; width: 100%; }
+.form textarea { resize: vertical; min-height: 130px; }
+.form input:focus, .form textarea:focus { outline: 2px solid var(--accent-light); outline-offset: 1px; border-color: transparent; }
+.form .bad { border-color: var(--accent-light); }
+.form .btn { justify-self: start; margin-top: 6px; }
+.form__status { min-height: 1.5em; font-size: 0.9375rem; color: #FFB3A3; }
+
+/* ---------- footer */
+.foot { background: var(--ink); color: var(--paper); padding: 0 var(--pad) 40px; border-top: 1px solid var(--dark-line); overflow: hidden; }
+.foot__word { font-weight: 800; font-size: clamp(5rem, 22vw, 21rem); letter-spacing: -0.06em; line-height: 0.8; padding: 0.16em 0 0.1em; color: #262320; user-select: none; margin-left: -0.04em; }
+.foot__row { display: grid; grid-template-columns: 1.2fr 1fr 1.4fr; gap: 30px; max-width: var(--max); margin-inline: auto; font-size: 0.9375rem; }
+.foot__nav { display: grid; gap: 8px; align-content: start; }
+.foot__nav a { text-decoration: none; color: var(--dark-text); }
+.foot__nav a:hover { color: #fff; }
+.foot__legal { color: #B5AEA2; text-align: right; }
+.contact :focus-visible, .foot :focus-visible, .run__floor :focus-visible { outline-color: var(--accent-light); }
+
+/* ---------- tablet and phone */
+@media (max-width: 1100px) and (min-width: 900px) {
+  .nav { gap: 20px; }
 }
-@media (prefers-reduced-motion:reduce){
-  *{animation:none!important;transition:none!important}
+@media (max-width: 899px) {
+  .top { height: 60px; gap: 10px; }
+  .menu-btn { display: block; }
+  .nav {
+    position: fixed; inset: 60px 0 0 0; z-index: 49;
+    flex-direction: column; gap: 0; padding: 12px var(--pad) 40px;
+    background: var(--paper); overflow: auto;
+    visibility: hidden; opacity: 0; transition: opacity .2s, visibility .2s;
+  }
+  .nav a { font-size: 2rem; font-weight: 700; letter-spacing: -0.03em; padding: 18px 0; border-bottom: 1px solid var(--line); }
+  .nav a::after { display: none; }
+  .nav-open .nav { visibility: visible; opacity: 1; }
+  .nav-open .top { background: var(--paper); }
+  .nav-open { overflow: hidden; }
+
+  .sp__hero { grid-template-columns: 1fr; min-height: 0; padding: 96px 0 50px; gap: 30px; }
+  .sp__art { order: -1; justify-items: start; }
+  .sp__art .iso { width: auto; height: 170px; }
+  .back { margin-bottom: 26px; }
+  .sp__row, .try__head, .try__grid, .fit, .steps, .contact__grid { grid-template-columns: 1fr; }
+  .run__floor { grid-template-columns: 1fr; min-height: 0; }
+  .run__art .iso { width: auto; height: 190px; }
+  .stations { grid-template-columns: 1fr 1fr; }
+  .way { grid-template-columns: 1fr auto; }
+  .way__text { grid-column: 1; }
+  .way .arr { grid-row: 1 / span 2; grid-column: 2; }
+  .foot__row { grid-template-columns: 1fr 1fr; }
+  .foot__legal { grid-column: 1 / -1; text-align: left; }
+}
+@media (max-width: 560px) {
+  .ask__go, .founder, .run__foot, .example dl > div { grid-template-columns: 1fr; }
+  .ask__go .btn { width: 100%; }
+  .founder .ph-box { max-width: 180px; }
+}
+@media (max-width: 420px) {
+  .top__cta { padding: 0 14px; }
+  .brand { font-size: 1.2rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 </style>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top" id="top">
+  <a class="brand" href="https://www.vishvex.com/" aria-label="Vishvex home"><svg class="brand__mark" viewBox="0 0 20 12" width="30" height="18" aria-hidden="true"><path d="M0 0h4v4H0zM16 0h4v4h-4zM4 4h4v4H4zM12 4h4v4h-4zM8 8h4v4H8z" fill="currentColor"/></svg><span>Vishvex</span></a>
+  <nav class="nav" id="nav" aria-label="Main">
+    <a href="https://www.vishvex.com/#security">Security</a>
+    <a href="https://www.vishvex.com/#services">Services</a>
+    <a href="https://www.vishvex.com/#industries">Industries</a>
+    <a href="https://www.vishvex.com/#work">Products</a>
+    <a href="https://www.vishvex.com/#contact">Contact</a>
+  </nav>
+  <a class="btn btn--small top__cta" href="#book">Book a demo</a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+</header>
 
-<div id="stage" aria-hidden="true"><canvas id="scene"></canvas></div>
+<main id="main">
+<div class="sp">
 
-<header class="site-header"><div class="wrap">
-  <div class="brand"><span class="mark" aria-hidden="true"></span>Jinka</div>
-  <span class="badge amber">Demo</span>
-</div></header>
-
-<main>
-
-  <!-- View 1: build a product -->
-  <section id="start">
-    <div class="wrap split">
-      <div class="pitch">
-        <div class="eyebrow">AI product factory</div>
-        <h1>Build a <i>product.</i></h1>
-        <p class="lead">Describe it in plain words, or upload the requirements spec you already have. Then press Build product.</p>
-
-        <form id="f" class="glass form" autocomplete="off" novalidate>
-          <div class="tabs" role="tablist">
-            <button type="button" role="tab" id="t-idea" class="on" aria-selected="true">An idea</button>
-            <button type="button" role="tab" id="t-spec" aria-selected="false">A full spec</button>
-          </div>
-          <label class="l" for="idea" id="ilabel">Your product idea</label>
-          <textarea id="idea" placeholder="e.g. A booking app for independent physiotherapy clinics. Patients book and pay for sessions on their phone, therapists see their day and write session notes, the clinic owner sees revenue and no-shows…"></textarea>
-          <div class="examples" id="ex"></div>
-          <div class="examples" id="specx" hidden>
-            <button type="button" id="load" class="solid">Upload a spec file</button>
-            <input type="file" id="file" accept=".docx,.pdf,.md,.markdown,.txt" hidden>
-            <span class="hint" id="fname">Word, PDF, text or Markdown. Or paste it above.</span>
-          </div>
-          <div class="row">
-            <div class="field"><label class="l" for="name">Product name (optional)</label><input type="text" id="name" maxlength="80" placeholder="e.g. PhysioFlow"></div>
-            <button class="button" id="gen" type="submit">Build product <span aria-hidden="true">→</span></button>
-          </div>
-          <div class="err" id="err" role="alert"></div>
-        </form>
+  <section class="sp__hero">
+    <div>
+      <a class="back" href="https://www.vishvex.com/"><svg class="arr" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2.5 8h10M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg> Back to Vishvex</a>
+      <p class="label">Jinka, our AI product factory</p>
+      <h1>You describe it. <em>Jinka builds it.</em></h1>
+      <p class="lede">Jinka is for founders and small teams who know what they want built and have nobody to build it. Write it in plain words, or hand over the spec you already have. You get back a working product, and the code is yours.</p>
+      <div class="hero__cta">
+        <a class="btn" href="#book">Book a demo <svg class="arr" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2.5 8h10M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></a>
+        <a class="link" href="#try">Try it with your own idea</a>
       </div>
+    </div>
+    <div class="sp__art"><svg class="iso" viewBox="-90.3 -104.0 180.7 208.0" width="181" height="208" aria-hidden="true"><path class="plot" d="M0.0 0.0L-88.3 51.0M0.0 0.0L88.3 51.0M29.4 17.0L-58.9 68.0M-29.4 17.0L58.9 68.0M58.9 34.0L-29.4 85.0M-58.9 34.0L29.4 85.0M88.3 51.0L0.0 102.0M-88.3 51.0L0.0 102.0"/><g data-stage="0"><polygon class="c-m-t" points="0.0,-34.0 29.4,-17.0 0.0,0.0 -29.4,-17.0"/><polygon class="c-m-l" points="-29.4,-17.0 0.0,0.0 0.0,34.0 -29.4,17.0"/><polygon class="c-m-r" points="29.4,-17.0 0.0,0.0 0.0,34.0 29.4,17.0"/></g><g data-stage="0"><polygon class="c-m-t" points="29.4,-17.0 58.9,0.0 29.4,17.0 0.0,0.0"/><polygon class="c-m-l" points="0.0,0.0 29.4,17.0 29.4,51.0 0.0,34.0"/><polygon class="c-m-r" points="58.9,0.0 29.4,17.0 29.4,51.0 58.9,34.0"/></g><g data-stage="0"><polygon class="c-m-t" points="-29.4,-17.0 0.0,0.0 -29.4,17.0 -58.9,0.0"/><polygon class="c-m-l" points="-58.9,0.0 -29.4,17.0 -29.4,51.0 -58.9,34.0"/><polygon class="c-m-r" points="0.0,0.0 -29.4,17.0 -29.4,51.0 0.0,34.0"/></g><g data-stage="3"><polygon class="c-m-t" points="0.0,-68.0 29.4,-51.0 0.0,-34.0 -29.4,-51.0"/><polygon class="c-m-l" points="-29.4,-51.0 0.0,-34.0 0.0,0.0 -29.4,-17.0"/><polygon class="c-m-r" points="29.4,-51.0 0.0,-34.0 0.0,0.0 29.4,-17.0"/></g><g data-stage="1"><polygon class="c-m-t" points="58.9,0.0 88.3,17.0 58.9,34.0 29.4,17.0"/><polygon class="c-m-l" points="29.4,17.0 58.9,34.0 58.9,68.0 29.4,51.0"/><polygon class="c-m-r" points="88.3,17.0 58.9,34.0 58.9,68.0 88.3,51.0"/></g><g data-stage="1"><polygon class="c-m-t" points="0.0,0.0 29.4,17.0 0.0,34.0 -29.4,17.0"/><polygon class="c-m-l" points="-29.4,17.0 0.0,34.0 0.0,68.0 -29.4,51.0"/><polygon class="c-m-r" points="29.4,17.0 0.0,34.0 0.0,68.0 29.4,51.0"/></g><g data-stage="1"><polygon class="c-m-t" points="-58.9,0.0 -29.4,17.0 -58.9,34.0 -88.3,17.0"/><polygon class="c-m-l" points="-88.3,17.0 -58.9,34.0 -58.9,68.0 -88.3,51.0"/><polygon class="c-m-r" points="-29.4,17.0 -58.9,34.0 -58.9,68.0 -29.4,51.0"/></g><g data-stage="3"><polygon class="c-m-t" points="29.4,-51.0 58.9,-34.0 29.4,-17.0 0.0,-34.0"/><polygon class="c-m-l" points="0.0,-34.0 29.4,-17.0 29.4,17.0 0.0,0.0"/><polygon class="c-m-r" points="58.9,-34.0 29.4,-17.0 29.4,17.0 58.9,0.0"/></g><g data-stage="3"><polygon class="c-m-t" points="-29.4,-51.0 0.0,-34.0 -29.4,-17.0 -58.9,-34.0"/><polygon class="c-m-l" points="-58.9,-34.0 -29.4,-17.0 -29.4,17.0 -58.9,0.0"/><polygon class="c-m-r" points="0.0,-34.0 -29.4,-17.0 -29.4,17.0 0.0,0.0"/></g><g data-stage="5"><polygon class="c-s-t" points="0.0,-102.0 29.4,-85.0 0.0,-68.0 -29.4,-85.0"/><polygon class="c-s-l" points="-29.4,-85.0 0.0,-68.0 0.0,-34.0 -29.4,-51.0"/><polygon class="c-s-r" points="29.4,-85.0 0.0,-68.0 0.0,-34.0 29.4,-51.0"/></g><g data-stage="2"><polygon class="c-m-t" points="29.4,17.0 58.9,34.0 29.4,51.0 0.0,34.0"/><polygon class="c-m-l" points="0.0,34.0 29.4,51.0 29.4,85.0 0.0,68.0"/><polygon class="c-m-r" points="58.9,34.0 29.4,51.0 29.4,85.0 58.9,68.0"/></g><g data-stage="2"><polygon class="c-m-t" points="-29.4,17.0 0.0,34.0 -29.4,51.0 -58.9,34.0"/><polygon class="c-m-l" points="-58.9,34.0 -29.4,51.0 -29.4,85.0 -58.9,68.0"/><polygon class="c-m-r" points="0.0,34.0 -29.4,51.0 -29.4,85.0 0.0,68.0"/></g><g data-stage="4"><polygon class="c-m-t" points="58.9,-34.0 88.3,-17.0 58.9,0.0 29.4,-17.0"/><polygon class="c-m-l" points="29.4,-17.0 58.9,0.0 58.9,34.0 29.4,17.0"/><polygon class="c-m-r" points="88.3,-17.0 58.9,0.0 58.9,34.0 88.3,17.0"/></g><g data-stage="4"><polygon class="c-m-t" points="0.0,-34.0 29.4,-17.0 0.0,0.0 -29.4,-17.0"/><polygon class="c-m-l" points="-29.4,-17.0 0.0,0.0 0.0,34.0 -29.4,17.0"/><polygon class="c-m-r" points="29.4,-17.0 0.0,0.0 0.0,34.0 29.4,17.0"/></g><g data-stage="4"><polygon class="c-m-t" points="-58.9,-34.0 -29.4,-17.0 -58.9,0.0 -88.3,-17.0"/><polygon class="c-m-l" points="-88.3,-17.0 -58.9,0.0 -58.9,34.0 -88.3,17.0"/><polygon class="c-m-r" points="-29.4,-17.0 -58.9,0.0 -58.9,34.0 -29.4,17.0"/></g><g data-stage="5"><polygon class="c-s-t" points="29.4,-85.0 58.9,-68.0 29.4,-51.0 0.0,-68.0"/><polygon class="c-s-l" points="0.0,-68.0 29.4,-51.0 29.4,-17.0 0.0,-34.0"/><polygon class="c-s-r" points="58.9,-68.0 29.4,-51.0 29.4,-17.0 58.9,-34.0"/></g><g data-stage="6"><polygon class="c-s-t" points="-29.4,-85.0 0.0,-68.0 -29.4,-51.0 -58.9,-68.0"/><polygon class="c-s-l" points="-58.9,-68.0 -29.4,-51.0 -29.4,-17.0 -58.9,-34.0"/><polygon class="c-s-r" points="0.0,-68.0 -29.4,-51.0 -29.4,-17.0 0.0,-34.0"/></g><g data-stage="2"><polygon class="c-m-t" points="0.0,34.0 29.4,51.0 0.0,68.0 -29.4,51.0"/><polygon class="c-m-l" points="-29.4,51.0 0.0,68.0 0.0,102.0 -29.4,85.0"/><polygon class="c-m-r" points="29.4,51.0 0.0,68.0 0.0,102.0 29.4,85.0"/></g><g data-stage="7"><polygon class="c-a-t" points="0.0,-30.6 29.4,-13.6 0.0,3.4 -29.4,-13.6"/><polygon class="c-a-l" points="-29.4,-13.6 0.0,3.4 0.0,37.4 -29.4,20.4"/><polygon class="c-a-r" points="29.4,-13.6 0.0,3.4 0.0,37.4 29.4,20.4"/></g></svg></div>
+  </section>
 
-      <div class="side">
-        <div class="spot" id="spot-start" aria-hidden="true"></div>
-        <aside class="gets">
-          <div class="eyebrow">What you get back</div>
-          <ul>
+  <section class="sp__row">
+    <h2>Where good ideas get stuck</h2>
+    <div class="said">
+      <p>You can explain your product to a friend in two minutes.</p>
+      <p>Then you ask for a quote, and the answer is a big number and a date months away. So the idea waits, or you spend the budget before you know if anyone wants it.</p>
+      <p>Jinka gets you a real first version, so you can put it in front of people and find out.</p>
+    </div>
+  </section>
+
+  <section class="sp__row" id="how">
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li><span class="steps__no">1</span><h3>Tell Jinka what you want</h3><p>Half a page in your own words is enough. If you have a written spec, upload it: Word, PDF, text or Markdown.</p></li>
+      <li><span class="steps__no">2</span><h3>Say yes twice</h3><p>Jinka writes up what it understood and waits for your approval. Then it draws every screen, and waits for you again.</p></li>
+      <li><span class="steps__no">3</span><h3>Take it home</h3><p>It builds and tests for many hours. Then you download all the code, or we help you put it live.</p></li>
+    </ol>
+  </section>
+
+  <section class="try" id="try" aria-label="Demo run">
+    <div id="start">
+      <div class="try__head">
+        <div>
+          <p class="label">Demo run</p>
+          <h2>Try it with your own idea.</h2>
+        </div>
+        <p>This is a demo. In under four minutes it walks through the stages of a real build. Nothing gets built, and what you type stays in your browser.</p>
+      </div>
+      <noscript><p class="note">The demo run needs JavaScript. You can still <a class="link" href="#book">book a demo with us</a>.</p></noscript>
+      <div class="try__grid">
+        <form class="ask" id="f" autocomplete="off" novalidate>
+          <div class="kinds" role="group" aria-label="What are you starting from?">
+            <button type="button" id="t-idea" aria-pressed="true">An idea</button>
+            <button type="button" id="t-spec" aria-pressed="false">A full spec</button>
+          </div>
+          <div class="field">
+            <label for="idea" id="ilabel">What do you want built?</label>
+            <textarea id="idea" aria-describedby="err" placeholder="Who is it for, and what should it do first?"></textarea>
+          </div>
+          <div class="tries" id="ex"><span class="hint">Stuck? Start from one of these:</span></div>
+          <div class="tries" id="specx" hidden>
+            <button type="button" id="load" class="link">Upload a spec file</button>
+            <input type="file" id="file" accept=".docx,.pdf,.md,.markdown,.txt" aria-label="Spec file" hidden>
+            <span class="hint" id="fname" role="status">Word, PDF, text or Markdown. Or paste it above.</span>
+          </div>
+          <div class="ask__go">
+            <div class="field">
+              <label for="name">Product name <small>(optional)</small></label>
+              <input type="text" id="name" maxlength="80">
+            </div>
+            <button class="btn" id="gen" type="submit">Build product <svg class="arr" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2.5 8h10M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+          </div>
+          <p class="err" id="err" role="alert"></p>
+        </form>
+        <div>
+          <h3>What a real build hands you</h3>
+          <ul class="get">
             <li>A web app</li>
-            <li>An iOS and Android app</li>
+            <li>An iOS and an Android app</li>
             <li>The APIs and database behind them</li>
             <li>Automated tests</li>
             <li>The full source code</li>
           </ul>
-        </aside>
-      </div>
-    </div>
-  </section>
-
-  <!-- View 2: product building -->
-  <section id="building" hidden>
-    <div class="wrap build">
-      <div class="top">
-        <div><div class="eyebrow" id="kick">On the line</div><h1 id="title">Your product is being built</h1></div>
-        <div class="badges"><span class="badge live"><span class="dot" id="dot"></span><span id="state">Starting</span></span><span class="badge" id="clock">00:00:00</span></div>
-      </div>
-      <div class="theatre">
-        <div class="spot" id="spot-build" aria-hidden="true"></div>
-        <div class="glass now" aria-live="polite"><div class="eyebrow"><span class="pulse"></span>Demo run</div><h2 id="nowh">Starting</h2><p id="nowp"></p><ul id="nowl"></ul>
-          <div class="addr" id="addr" hidden><code id="addrt"></code><small>Demo address</small></div>
-          <div class="acts" id="acts" hidden>
-            <button class="button" id="dl" type="button">Download .zip</button>
-            <button class="button mint" id="dep" type="button">Deploy</button>
-            <p class="actmsg" id="actmsg"></p>
-          </div>
         </div>
       </div>
-      <div class="stations" id="stations"></div>
-      <div class="brief" id="brief" hidden><b id="briefl">What went in</b><span id="brieft"></span></div>
-      <div class="foot-row">
-        <small>Demo run. It shows the stages a build goes through. This is a demo only.</small>
-        <button class="button secondary" id="again" type="button">Build another product</button>
+    </div>
+
+    <div id="building" hidden>
+      <div class="run__top">
+        <div>
+          <p class="label">Demo run</p>
+          <h2 id="title" tabindex="-1">Your product is being built.</h2>
+        </div>
+        <p class="run__state"><span id="state">Starting</span><span id="clock">00:00</span></p>
+      </div>
+      <div class="run__floor on-dark">
+        <div class="run__art" id="art" aria-hidden="true"></div>
+        <div class="now">
+          <div aria-live="polite">
+            <p class="label" id="nowk">Right now</p>
+            <h3 id="nowh">Starting</h3>
+          </div>
+          <p id="nowp" hidden></p>
+          <ul id="nowl"></ul>
+          <code class="now__addr" id="addr" hidden></code>
+          <div class="acts" id="acts" hidden>
+            <button class="btn" id="dl" type="button">Download the sample .zip</button>
+            <button class="btn btn--line" id="dep" type="button">Show me going live</button>
+          </div>
+          <p id="actmsg" role="status"></p>
+        </div>
+      </div>
+      <ol class="stations" id="stations" aria-label="Stages of a build"></ol>
+      <div class="run__foot">
+        <div>
+          <p id="brief" hidden><b id="briefl">What went in:</b> <span id="brieft"></span></p>
+          <p>This is a demo, so nothing is being built. A real build runs for many hours and stops twice for your approval.</p>
+        </div>
+        <button class="link" id="again" type="button">Start again with another idea</button>
       </div>
     </div>
   </section>
 
+  <!-- REAL EXAMPLE STILL TO COME. Fill every "Placeholder" below with a product Jinka really built,
+       with the customer's permission. Do not invent one. -->
+  <section class="sp__row" id="example">
+    <div>
+      <h2>One real example</h2>
+      <p class="note">One product Jinka built, from the first description to the people using it.</p>
+    </div>
+    <div class="example">
+      <div class="ph-box ph-box--wide"><span><b>Placeholder</b> screenshot of a product Jinka built</span></div>
+      <dl>
+        <div><dt>Who asked for it</dt><dd><span class="ph"><b>Placeholder</b> customer, with their permission</span></dd></div>
+        <div><dt>What they wrote</dt><dd><span class="ph"><b>Placeholder</b> a line or two from their own description</span></dd></div>
+        <div><dt>What came back</dt><dd><span class="ph"><b>Placeholder</b> what was delivered, and how long it took</span></dd></div>
+        <div><dt>Where it is now</dt><dd><span class="ph"><b>Placeholder</b> who uses it today, with a link</span></dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="sp__row">
+    <h2>Is it for you?</h2>
+    <div class="fit">
+      <div>
+        <h3>A good fit if</h3>
+        <ul><li>You can say what the product should do, even roughly.</li><li>You have a written spec and no team to build it.</li><li>You want to own the code, not rent a platform.</li></ul>
+      </div>
+      <div class="fit__not">
+        <h3>Not the right fit if</h3>
+        <ul><li>You only need a small change to software you already run.</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="sp__row safe">
+    <h2>Security comes first</h2>
+    <div>
+      <p>The same rule as every job at Vishvex. Access is limited, a person approves what matters, every action is logged, and your data stays in your control.</p>
+      <p><a class="link" href="https://www.vishvex.com/services/secure-by-default.html">How we secure every job</a></p>
+    </div>
+  </section>
+
+  <section class="sp__row">
+    <h2>A note from the founder</h2>
+    <div class="founder">
+      <div class="ph-box ph-box--portrait"><span><b>Placeholder</b> founder photo</span></div>
+      <div>
+        <p>If you have carried an idea around for a while, you already know a lot about it. You know who it is for, what it should do first, and what would annoy you about it. That is the part nobody else can do for you.</p>
+        <p>The building is the part we gave to Jinka. It stops twice and asks you, and that is on purpose. It is your product, and a wrong guess costs you more than a short wait.</p>
+        <p>Bring the idea, even if it is half a page. If Jinka is the wrong tool for it, we will tell you on the first call.</p>
+        <p class="founder__sign"><span class="ph"><b>Placeholder</b> founder name</span><br>Founder, Vishvex</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<section class="contact on-dark" id="book">
+  <div class="contact__grid">
+    <div>
+      <p class="label">Book a demo</p>
+      <h2>Tell us what you want built.</h2>
+      <p class="contact__lede">A few lines about the idea is plenty. Add a phone number and a good time, and we will show you Jinka on a call. A person reads every one.</p>
+      <div class="ways">
+        <a class="way" href="mailto:corporate@vishvex.com?subject=Jinka%20demo"><span class="way__title">Email</span><span class="way__text">corporate@vishvex.com</span><svg class="arr" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2.5 8h10M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></a>
+        <div class="way"><span class="way__title">Office</span><span class="way__text">Begumpet, Hyderabad</span></div>
+      </div>
+    </div>
+    <form class="form" id="contact-form" data-email="corporate@vishvex.com" novalidate>
+      <label>Your name<input name="name" type="text" autocomplete="name" required></label>
+      <label>Work email<input name="email" type="email" autocomplete="email" required></label>
+      <label><span>Company <small>(optional)</small></span><input name="company" type="text" autocomplete="organization"></label>
+      <label>What do you want built?<textarea name="message" rows="5" required></textarea></label>
+      <button class="btn" type="submit">Book a demo <svg class="arr" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2.5 8h10M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+      <small>This opens your email app with the message written. You press send.</small>
+      <p class="form__status" role="status"></p>
+    </form>
+  </div>
+</section>
 </main>
 
-<footer><div class="wrap">© Jinka</div></footer>
+<footer class="foot">
+  <div class="foot__word" aria-hidden="true">Vishvex</div>
+  <div class="foot__row">
+    <nav class="foot__nav" aria-label="Footer">
+      <a href="https://www.vishvex.com/services/secure-by-default.html">Secure by default</a>
+      <a href="https://www.vishvex.com/services/jinka.html">Jinka builds your product</a>
+      <a href="https://www.vishvex.com/services/ai-workforce.html">An AI workforce for routine work</a>
+      <a href="https://www.vishvex.com/services/private-ai.html">Private AI on your own servers</a>
+      <a href="https://www.vishvex.com/services/custom-workflows.html">Workflows shaped around your team</a>
+      <a href="https://www.vishvex.com/services/ai-readiness-check.html">AI readiness check</a>
+      <a href="https://www.vishvex.com/services/run-and-support.html">Run and support</a>
+    </nav>
+    <nav class="foot__nav" aria-label="Footer contact">
+      <a href="https://www.vishvex.com/industries/pharma.html">Pharma</a>
+      <a href="https://www.vishvex.com/industries/manufacturing.html">Manufacturing</a>
+      <a href="https://www.vishvex.com/industries/government.html">Government</a>
+      <a href="https://www.vishvex.com/industries/finance.html">Finance</a>
+      <a href="https://www.vishvex.com/industries/education.html">Education</a>
+      <a href="https://www.vishvex.com/industries/housing-communities.html">Housing</a>
+      <a href="https://www.vishvex.com/industries/food-and-retail.html">Retail</a>
+      <a href="https://www.vishvex.com/#work">Products</a>
+      <a href="https://www.vishvex.com/#contact">Contact</a>
+    </nav>
+    <p class="foot__legal">&copy; 2026 Vishvex<br>Vishvex AI Solutions Pvt Ltd, Begumpet, Hyderabad<br><a href="mailto:corporate@vishvex.com">corporate@vishvex.com</a></p>
+  </div>
+</footer>
 
 <script>
-/* ============================================================================================
-   The 3D scene. Plain WebGL, no library.
-   About 34,000 points of light (16,000 on a phone). Each form (the word Jinka, the product's name,
-   the screens, ...) is a list of positions for those points. To change form, every point flies
-   from its old place to its new one. The page tells the scene what to show with three events:
-     jk:view  {building}          which of the two views is on screen
-     jk:stage {cur, done, name}   which stage the demo run is at
-     jk:pulse                     a keystroke in the form; the points flare
-   ============================================================================================ */
+// Header, phone menu and the book-a-demo form. Same behaviour as www.vishvex.com.
 (function(){
-"use strict";
-var root = document.documentElement, canvas = document.getElementById("scene"), stage = document.getElementById("stage"), gl = null;
-function off3d(){ root.classList.add("no3d"); }
-try{ gl = canvas.getContext("webgl2", {alpha:false, antialias:false, depth:false, stencil:false, powerPreference:"high-performance"}); }catch(e){}
-if(!gl){ off3d(); return; }
-
-var calm = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-var small = Math.min(window.innerWidth, window.innerHeight) < 620 || (navigator.hardwareConcurrency || 8) < 4;
-var N = small ? 16000 : 34000;
-var DUST = Math.round(N * 0.06), PED = Math.round(N * 0.06), CORE = N - DUST - PED;
-var TAU = Math.PI * 2, FOV = 36 * Math.PI / 180, F = 1 / Math.tan(FOV / 2), D = 7;
-var AMBER = 0, GOLD = 1, MINT = 2, VIOLET = 3, WHITE = 4, DEEP = 5, DUSK = 6;   // the last two are dim: the sides of solid letters
-
-function rng(seed){ return function(){ seed |= 0; seed = seed + 0x6D2B79F5 | 0;
-  var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
-  return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-// A point carries x, y, z and one more number that packs its colour and how fast it circles the upright axis.
-function pk(col, orbit){ return col * 10 + (orbit || 0); }
-
-// ---------- building blocks for forms. Each returns {n: how many points it would like, f: where point i goes}
-function seg(ax, ay, az, bx, by, bz){ var L = Math.hypot(bx - ax, by - ay, bz - az);
-  return {n: L * 70, f: function(t){ return [ax + (bx - ax) * t, ay + (by - ay) * t, az + (bz - az) * t]; }}; }
-function path(pts, z){
-  var L = [], tot = 0, i;
-  for(i = 1; i < pts.length; i++){ var d = Math.hypot(pts[i][0] - pts[i-1][0], pts[i][1] - pts[i-1][1]); L.push(d); tot += d; }
-  return {n: tot * 70, f: function(t){
-    var d = t * tot, i = 0; while(i < L.length - 1 && d > L[i]){ d -= L[i]; i++; }
-    var u = L[i] ? d / L[i] : 0;
-    return [pts[i][0] + (pts[i+1][0] - pts[i][0]) * u, pts[i][1] + (pts[i+1][1] - pts[i][1]) * u, z]; }};
-}
-function frame(cx, cy, w, h, z){
-  return path([[cx - w/2, cy + h/2], [cx + w/2, cy + h/2], [cx + w/2, cy - h/2], [cx - w/2, cy - h/2], [cx - w/2, cy + h/2]], z); }
-// a filled block, as a matrix of dots; spare points stack up behind each other, which gives it thickness
-function fill(cx, cy, w, h, z){
-  var g = null;
-  return {n: (w / 0.03) * (h / 0.03), f: function(t, i, n){
-    if(!g){ var s = Math.max(0.021, Math.sqrt(w * h / n)); g = [Math.max(1, Math.round(w / s)), Math.max(1, Math.round(h / s))]; }
-    var cells = g[0] * g[1], c = i % cells, ix = c % g[0], iy = (c / g[0]) | 0, layer = (i / cells) | 0;
-    return [cx - w/2 + (ix + .5) * w / g[0], cy - h/2 + (iy + .5) * h / g[1], z - layer * 0.007]; }};
-}
-// a filled four-cornered sheet anywhere in space (corners a, b, c, d in order)
-function sheet(a, b, c, d){
-  var w = Math.hypot(b[0]-a[0], b[1]-a[1], b[2]-a[2]), h = Math.hypot(d[0]-a[0], d[1]-a[1], d[2]-a[2]), g = null;
-  return {n: (w / 0.045) * (h / 0.045), f: function(t, i, n){
-    if(!g){ var s = Math.max(0.04, Math.sqrt(w * h / n)); g = [Math.max(1, Math.round(w / s)), Math.max(1, Math.round(h / s))]; }
-    var cells = g[0] * g[1], k = i % cells, u = ((k % g[0]) + .5) / g[0], v = (((k / g[0]) | 0) + .5) / g[1], o = [0, 0, 0];
-    for(var j = 0; j < 3; j++) o[j] = (a[j] * (1-u) + b[j] * u) * (1-v) + (d[j] * (1-u) + c[j] * u) * v;
-    return o; }};
-}
-// part of a circle that faces the viewer
-function arc(cx, cy, z, r, a0, a1){
-  return {n: Math.abs(a1 - a0) * r * 70, f: function(t){ var a = a0 + (a1 - a0) * t; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r, z]; }}; }
-// a ring lying flat around the upright axis, then tipped over
-function hoop(cy, r, tx, tz){
-  var cx_ = Math.cos(tx || 0), sx = Math.sin(tx || 0), cz = Math.cos(tz || 0), sz = Math.sin(tz || 0);
-  return {n: TAU * r * 70, f: function(t){
-    var a = t * TAU, x = Math.cos(a) * r, z = Math.sin(a) * r, y1 = -z * sx, z1 = z * cx_;
-    return [x * cz - y1 * sz, cy + x * sz + y1 * cz, z1]; }};
-}
-// an upright ring through both poles, turned by yaw
-function meridian(r, yaw){
-  return {n: TAU * r * 70, f: function(t){ var a = t * TAU; return [Math.cos(a) * r * Math.cos(yaw), Math.sin(a) * r, Math.cos(a) * r * Math.sin(yaw)]; }}; }
-function ball(r){
-  return {n: 4 * Math.PI * r * r * 260, f: function(t, i, n){
-    var y = 1 - 2 * (i + .5) / n, q = Math.sqrt(1 - y * y), a = i * 2.39996323;
-    return [Math.cos(a) * q * r, y * r, Math.sin(a) * q * r]; }};
-}
-function leap(la1, lo1, la2, lo2){   // a hop between two places on the globe
-  function sph(la, lo){ return [Math.cos(la) * Math.cos(lo), Math.sin(la), Math.cos(la) * Math.sin(lo)]; }
-  var a = sph(la1, lo1), b = sph(la2, lo2);
-  return {n: 120, f: function(t){
-    var x = a[0] + (b[0]-a[0]) * t, y = a[1] + (b[1]-a[1]) * t, z = a[2] + (b[2]-a[2]) * t, l = Math.hypot(x, y, z) || 1, h = 1 + 0.34 * Math.sin(Math.PI * t);
-    return [x / l * h, y / l * h, z / l * h]; }};
-}
-// words, read off a hidden 2D canvas and turned into dots; spare points stack behind, so the letters have depth
-function words(str, cx, cy, maxW, maxH, z, chunky){
-  var W = 960, H = 320, c = document.createElement("canvas"); c.width = W; c.height = H;
-  var x = c.getContext("2d", {willReadFrequently: true}), lines = [str], i;
-  if(str.length > 13 && str.indexOf(" ") > 0){
-    var best = -1, mid = str.length / 2;
-    for(i = 0; i < str.length; i++) if(str[i] === " " && (best < 0 || Math.abs(i - mid) < Math.abs(best - mid))) best = i;
-    lines = [str.slice(0, best), str.slice(best + 1)];
+  var d = document, top = d.getElementById("top"), menuBtn = d.querySelector(".menu-btn");
+  function setMenu(open){
+    d.body.classList.toggle("nav-open", open);
+    menuBtn.setAttribute("aria-expanded", String(open));
+    menuBtn.textContent = open ? "Close" : "Menu";
   }
-  var fam = "'Space Grotesk', Inter, system-ui, -apple-system, 'Segoe UI', sans-serif", fs = 200, widest = 1;
-  x.font = "700 " + fs + "px " + fam;
-  lines.forEach(function(l){ widest = Math.max(widest, x.measureText(l).width); });
-  fs = Math.floor(Math.min(fs * (W - 40) / widest, (H - 24) / (lines.length * 1.08)));
-  x.font = "700 " + fs + "px " + fam; x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = "#fff";
-  lines.forEach(function(l, k){ x.fillText(l, W / 2, H / 2 + (k - (lines.length - 1) / 2) * fs * 1.08); });
-  var d = x.getImageData(0, 0, W, H).data, cells = [], x0 = W, x1 = 0, y0 = H, y1 = 0, step = chunky ? 4 : 3, xx, yy;
-  for(yy = 0; yy < H; yy += step) for(xx = 0; xx < W; xx += step) if(d[(yy * W + xx) * 4 + 3] > 110){
-    cells.push(xx, yy); if(xx < x0) x0 = xx; if(xx > x1) x1 = xx; if(yy < y0) y0 = yy; if(yy > y1) y1 = yy; }
-  var n = cells.length / 2;
-  if(!n) return {n: 1, f: function(){ return [cx, cy, z]; }};
-  var k = Math.min(maxW / Math.max(1, x1 - x0), maxH / Math.max(1, y1 - y0)), mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
-  return {n: n * 1.6, f: function(t, i){
-    var q = i % n, layer = (i / n) | 0, px = (cells[q * 2] - mx) * k;
-    var face = ((q * 7919) % 100) / 100 < 0.5 + px / maxW ? GOLD : AMBER;
-    return [cx + px, cy - (cells[q * 2 + 1] - my) * k, z - layer * (chunky ? 0.06 : 0.022),
-            chunky && layer >= 6 ? DUSK : chunky && layer >= 3 ? DEEP : chunky && layer === 0 ? GOLD : face]; }};
-}
-function P(prim, col, orbit, boost){ prim.col = col; prim.orbit = orbit || 0; prim.n *= (boost || 1); return prim; }
-function at(prim, s, ox, oy, oz){   // the same piece, smaller and moved
-  return {n: prim.n * s, col: prim.col, orbit: prim.orbit, f: function(t, i, n){
-    var v = prim.f(t, i, n); v[0] = v[0] * s + ox; v[1] = v[1] * s + oy; v[2] = v[2] * s + (oz || 0); return v; }};
-}
+  menuBtn.addEventListener("click", function(){ setMenu(!d.body.classList.contains("nav-open")); });
+  top.addEventListener("click", function(e){ if(e.target.closest("a")) setMenu(false); });
+  addEventListener("keydown", function(e){ if(e.key === "Escape" && d.body.classList.contains("nav-open")){ setMenu(false); menuBtn.focus(); } });
+  function onScroll(){ top.classList.toggle("scrolled", scrollY > 8); }
+  addEventListener("scroll", onScroll, {passive: true}); onScroll();
 
-// ---------- points that never move: dust in the air and the rings on the floor
-var fixed = new Float32Array((DUST + PED) * 4);
-(function(){
-  var r = rng(11), i, o = 0, rings = [[1.78, .42, AMBER, .07], [2.2, .3, VIOLET, -.05], [1.25, .18, GOLD, .1], [2.75, .1, VIOLET, .03]];
-  for(i = 0; i < DUST; i++, o += 4){
-    fixed[o] = (r() - .5) * 11; fixed[o+1] = -1.0 + r() * 4.4; fixed[o+2] = -6 + r() * 8.6;
-    fixed[o+3] = pk(r() < .5 ? VIOLET : r() < .6 ? AMBER : WHITE, (r() - .5) * .06);
-  }
-  for(i = 0; i < PED; i++, o += 4){
-    var u = r(), k = 0, acc = 0; while(k < rings.length - 1 && u > (acc += rings[k][1])) k++;
-    var a = r() * TAU, rad = rings[k][0] + (k === 1 ? (Math.floor(a * 14) % 2 ? 0 : (r() - .5) * .1) : 0);
-    fixed[o] = Math.cos(a) * rad; fixed[o+1] = -1.14; fixed[o+2] = Math.sin(a) * rad; fixed[o+3] = pk(rings[k][2], rings[k][3]);
-  }
-})();
-
-// Turn a list of pieces into the positions of all N points.
-function make(parts, seed){
-  var out = new Float32Array(N * 4), tot = 0, k = 0, r = rng(seed), i, j, o;
-  for(i = 0; i < parts.length; i++) tot += parts[i].n;
-  for(i = 0; i < parts.length; i++){
-    var p = parts[i], n = i === parts.length - 1 ? CORE - k : Math.min(CORE - k, Math.round(CORE * p.n / tot));
-    for(j = 0; j < n; j++, k++){
-      var v = p.f((j + .5) / n, j, n); o = k * 4;
-      out[o] = v[0] + (r() - .5) * .007; out[o+1] = v[1] + (r() - .5) * .007; out[o+2] = v[2] + (r() - .5) * .007;
-      out[o+3] = pk(v.length > 3 ? v[3] : p.col, p.orbit);
-    }
-  }
-  for(i = CORE - 1; i > 0; i--){   // shuffle, so points cross each other on the way to the next form
-    j = (r() * (i + 1)) | 0; var a = i * 4, b = j * 4, t;
-    for(o = 0; o < 4; o++){ t = out[a + o]; out[a + o] = out[b + o]; out[b + o] = t; }
-  }
-  out.set(fixed, CORE * 4);
-  return out;
-}
-
-// ---------- the forms
-// A laptop and a phone, with a database behind them. Drawn as outlines (the design) or filled in (the built product).
-function devices(solid, s, ox, oy){
-  var p = [], edge = solid ? AMBER : VIOLET, soft = solid ? GOLD : MINT;
-  function add(prim, col, orbit, boost){ p.push(at(P(prim, col, orbit, boost), s, ox, oy)); }
-  function block(cx, cy, w, h, z, col){ add(solid ? fill(cx, cy, w, h, z) : frame(cx, cy, w, h, z), solid ? col : (z > .2 ? MINT : VIOLET), 0, solid ? 1 : 1.5); }
-  // laptop: the screen, then the deck coming towards the viewer
-  add(frame(-0.36, 0.14, 2.0, 1.26, 0), edge, 0, 2.2);
-  var HL = [-1.36, -0.49, 0], HR = [0.64, -0.49, 0], FR = [0.74, -0.6, 0.82], FL = [-1.46, -0.6, 0.82];
-  add(seg(HL[0], HL[1], HL[2], FL[0], FL[1], FL[2]), soft, 0, 1.6); add(seg(FL[0], FL[1], FL[2], FR[0], FR[1], FR[2]), soft, 0, 1.6);
-  add(seg(FR[0], FR[1], FR[2], HR[0], HR[1], HR[2]), soft, 0, 1.6);
-  if(solid) add(sheet([-1.26, -0.5, 0.08], [0.54, -0.5, 0.08], [0.62, -0.58, 0.62], [-1.34, -0.58, 0.62]), VIOLET, 0, .8);
-  block(-0.36, 0.63, 1.84, 0.13, 0.04, GOLD);                       // top bar
-  block(-1.11, 0.02, 0.34, 0.95, 0.04, VIOLET);                     // side menu
-  block(-0.64, 0.33, 0.44, 0.34, 0.10, AMBER); block(-0.14, 0.33, 0.44, 0.34, 0.10, GOLD); block(0.36, 0.33, 0.44, 0.34, 0.10, AMBER);
-  if(solid){ [0.16, 0.28, 0.22, 0.36, 0.27, 0.42, 0.33, 0.46].forEach(function(h, i){ add(fill(-0.78 + i * 0.176, -0.42 + h / 2, 0.11, h, 0.10), MINT); }); }
-  else block(-0.14, -0.17, 1.44, 0.5, 0.10, VIOLET);
-  // phone, standing in front
-  add(frame(1.2, -0.06, 0.64, 1.3, 0.42), edge, 0, 2.2);
-  block(1.2, 0.45, 0.5, 0.11, 0.46, GOLD);
-  block(1.2, 0.24, 0.5, 0.16, 0.46, VIOLET); block(1.2, 0.02, 0.5, 0.16, 0.46, AMBER); block(1.2, -0.20, 0.5, 0.16, 0.46, VIOLET);
-  block(1.2, -0.5, 0.36, 0.11, 0.46, MINT);
-  if(solid){   // the database behind, and the lines that join everything
-    [1.14, 1.0, 0.86].forEach(function(y){ add(at(hoop(y, 0.24), 1, 1.2, 0, -0.55), VIOLET, 0, 1.5); });
-    add(seg(0.96, 1.14, -0.55, 0.96, 0.86, -0.55), VIOLET); add(seg(1.44, 1.14, -0.55, 1.44, 0.86, -0.55), VIOLET);
-    add(seg(1.2, 0.86, -0.55, 1.2, 0.59, 0.42), MINT, 0, .7); add(seg(0.96, 1.0, -0.55, 0.3, 0.77, 0), MINT, 0, .7);
-  }
-  return p;
-}
-function brand(){
-  // the rings turn under the word, never across it
-  return [P(words("Jinka", 0, 0.14, 3.1, 1.3, 0.2, true), GOLD, 0, 1),
-    P(hoop(-0.78, 1.95, .09, .05), VIOLET, .3, 1.2), P(hoop(-0.78, 2.12, -.07, -.06), MINT, -.22, .9)];
-}
-function orb(){
-  return [P(ball(0.94), AMBER, .12, 1.5), P(ball(0.5), GOLD, -.3), P(ball(0.2), WHITE, .5, 3),
-    P(hoop(0, 1.36, .5, .2), MINT, .35, 2), P(hoop(0, 1.62, -.35, -.5), VIOLET, -.22, 2), P(hoop(0, 1.2, 1.2, 0), GOLD, .5, 1.4)];
-}
-function spiral(){
-  var r = rng(5);
-  return [P({n: 9000, f: function(t, i, n){
-      var u = Math.pow((i + .5) / n, .62), rad = 0.12 + 1.6 * u, a = (i % 3) * TAU / 3 + rad * 3.1 + (r() - .5) * .55 * (1 - u * .5);
-      return [Math.cos(a) * rad, (r() - .5) * .2 * (1 - u), Math.sin(a) * rad, i % 9 === 0 ? WHITE : u < .3 ? GOLD : u > .8 ? VIOLET : AMBER]; }}, AMBER, .55),
-    P(ball(0.17), WHITE, .9, 6)];
-}
-function nameForm(name){
-  return [P(words(name, 0, 0.12, 3.15, 1.15, 0.1), GOLD, 0, 1), P(seg(-0.9, -0.66, 0.1, 0.9, -0.66, 0.1), MINT, 0, 3),
-    P(hoop(0.1, 1.82, .22, .1), VIOLET, .3, .6), P(hoop(0.1, 1.95, -.3, -.12), AMBER, -.2, .4)];
-}
-function scope(){
-  var p = [P(frame(-0.12, 0, 1.36, 1.84, 0), AMBER, 0, 2), P(fill(-0.4, 0.66, 0.62, 0.12, 0.03), GOLD)];
-  [1.0, 0.86, 0.96, 0.7, 0.9, 0.52].forEach(function(L, i){ var y = 0.4 - i * 0.165; p.push(P(seg(-0.68, y, 0.03, -0.68 + L, y, 0.03), i % 3 === 2 ? VIOLET : AMBER, 0, 1.2)); });
-  [0, .02, .04].forEach(function(e){ p.push(P(arc(0.6, -0.56, 0.3, 0.38 + e, 0, TAU), MINT, 0, 1.2)); });
-  [0, .03, .06].forEach(function(e){ p.push(P(path([[0.42, -0.56 + e], [0.55, -0.69 + e], [0.8, -0.4 + e]], 0.3), MINT, 0, 2)); });
-  return p;
-}
-function secure(){
-  var p = devices(true, 0.56, 0, -0.08), i;
-  for(i = 0; i < 6; i++) p.push(P(meridian(1.42, i * Math.PI / 6), MINT, .22, .9));
-  [-0.9, -0.45, 0, 0.45, 0.9].forEach(function(la){ p.push(P(hoop(1.42 * Math.sin(la), 1.42 * Math.cos(la)), VIOLET, .22, .9)); });
-  p.push(P(hoop(0, 1.66, .16, .1), GOLD, .9, .5));
-  return p;
-}
-function globe(){
-  var p = [P(ball(1.0), AMBER, .2, 2.2), P(hoop(0, 1.0), GOLD, .2, 1.4),
-    P(hoop(0, 1.33, .5, .3), MINT, .6, 1.4), P(hoop(0, 1.52, -.4, .6), VIOLET, -.45, 1.2), P(hoop(0, 1.72, 1.1, -.2), GOLD, .3, .7)];
-  [[.5, .3, -.2, 1.9], [.7, 2.4, .1, 3.9], [-.5, 4.4, .4, 5.9], [.2, 1.1, -.6, 2.9], [-.1, 5.2, .6, .4]].forEach(function(a){
-    p.push(P(leap(a[0], a[1], a[2], a[3]), WHITE, .2, 1.6)); });
-  return p;
-}
-function score(){
-  var p = [], a0 = 1.25 * Math.PI, a1 = -0.25 * Math.PI, i;
-  [1.1, 1.13, 1.16].forEach(function(r){ p.push(P(arc(0, 0, 0, r, a0, a1), AMBER, 0, 1.6)); });
-  for(i = 0; i <= 30; i++){ var a = a0 + (a1 - a0) * i / 30, l = i % 5 === 0 ? .14 : .07;
-    p.push(P(seg(Math.cos(a) * (0.98 - l), Math.sin(a) * (0.98 - l), 0.02, Math.cos(a) * 0.98, Math.sin(a) * 0.98, 0.02), GOLD, 0, 2)); }
-  [0, .035, .07, .105].forEach(function(e){ p.push(P(path([[-0.44, 0.0 + e], [-0.13, -0.32 + e], [0.5, 0.4 + e]], 0.22), MINT, 0, 2.6)); });
-  p.push(P(arc(0, 0, -0.3, 1.46, 0, TAU), VIOLET, 0, .6)); p.push(P(hoop(-0.9, 1.6), VIOLET, .3, .5));
-  return p;
-}
-function finished(name){
-  return devices(true, 0.72, 0, -0.42).concat([P(words(name, 0, 0.98, 2.9, 0.5, 0.1), GOLD, 0, 1.5)]);
-}
-
-// how each form is looked at: turned by yaw, seen from above by pitch; "wave" makes it breathe, "scan" sweeps a light across
-var LOOK = {brand:[0, .1, 0, 0, .36], orb:[0, .16, 1, 0], spiral:[0, .95, 0, 0], name:[0, .06, 0, 0], scope:[.32, .08, 0, 0], design:[-.34, .12, 0, 0],
-  product:[-.38, .14, 0, 0], test:[.3, .1, 0, 1], secure:[0, .18, 0, 0], globe:[0, .2, 0, 0], score:[.18, .04, 0, 0], done:[-.2, .1, 0, 0]};
-var STAGE_FORMS = ["name", "scope", "design", "product", "test", "secure", "globe", "score"];
-var cache = {};
-function form(key, name){
-  var id = key === "test" ? "product" : key; if(key === "name" || key === "done") id += ":" + name;
-  if(cache[id]) return cache[id];
-  var parts = key === "brand" ? brand() : key === "orb" ? orb() : key === "spiral" ? spiral() : key === "name" ? nameForm(name) : key === "scope" ? scope()
-    : key === "design" ? devices(false, 1, -0.03, -0.14) : key === "secure" ? secure() : key === "globe" ? globe()
-    : key === "score" ? score() : key === "done" ? finished(name) : devices(true, 1, -0.03, -0.14);
-  return (cache[id] = make(parts, 3 + Object.keys(cache).length * 17));
-}
-
-// ---------- the drawing programs
-function program(vs, fs){
-  function sh(type, src){ var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
-    if(!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
-  var p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p);
-  if(!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
-  var u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS), i;
-  for(i = 0; i < n; i++){ var info = gl.getActiveUniform(p, i); u[info.name] = gl.getUniformLocation(p, info.name); }
-  return {p: p, u: u};
-}
-var pts, floor, back;
-try{
-  pts = program("#version 300 es\nprecision highp float;\n" +
-    "layout(location=0) in vec4 aFrom; layout(location=1) in vec4 aTo; layout(location=2) in vec4 aSeed;\n" +
-    "uniform mat4 uPV; uniform mat3 uRot; uniform vec2 uOff;\n" +
-    "uniform float uTime, uMix, uScale, uPx, uPulse, uWave, uScan, uD;\n" +
-    "out vec3 vCol; out float vA;\n" +
-    "vec3 pal(float i){ return i < .5 ? vec3(1.,.46,.09) : i < 1.5 ? vec3(1.,.70,.26) : i < 2.5 ? vec3(.22,.90,.74) : i < 3.5 ? vec3(.52,.45,1.) : i < 4.5 ? vec3(1.,.95,.86) : i < 5.5 ? vec3(.55,.21,.04) : vec3(.19,.15,.48); }\n" +
-    "vec3 place(vec4 v, out float ci){ ci = floor((v.w + 5.) / 10.); float a = (v.w - ci * 10.) * uTime, c = cos(a), s = sin(a);\n" +
-    "  return vec3(v.x * c + v.z * s, v.y, v.z * c - v.x * s); }\n" +
-    "void main(){\n" +
-    "  float ca, cb; vec3 a = place(aFrom, ca), b = place(aTo, cb);\n" +
-    "  float moves = step(.0005, distance(aFrom.xyz, aTo.xyz));\n" +
-    "  float p = clamp((uMix - aSeed.x * .55) / .45, 0., 1.), e = p * p * (3. - 2. * p);\n" +
-    "  float fly = sin(p * 3.14159265) * moves;\n" +
-    "  vec3 dir = normalize(aSeed.yzw - .5 + .0001);\n" +
-    "  vec3 pos = mix(a, b, e) + dir * fly * (.5 + .7 * aSeed.z);\n" +
-    "  float sw = fly * 1.7 * (aSeed.w - .3), sc = cos(sw), ss = sin(sw);\n" +
-    "  pos.xz = vec2(pos.x * sc - pos.z * ss, pos.x * ss + pos.z * sc);\n" +
-    "  float wv = sin(pos.x * 3.1 + uTime * 1.3) * sin(pos.y * 2.7 - uTime * 1.1) * sin(pos.z * 3.3 + uTime * .9);\n" +
-    "  pos += normalize(pos + .0001) * wv * .13 * uWave * (1. - fly) * moves;\n" +
-    "  pos += .006 * vec3(sin(uTime * 1.7 + aSeed.x * 40.), cos(uTime * 1.3 + aSeed.y * 40.), sin(uTime * 1.1 + aSeed.z * 40.)) * (1. + 5. * uPulse);\n" +
-    "  pos += dir * uPulse * .13 * aSeed.x * moves;\n" +
-    "  float band = smoothstep(.24, 0., abs(pos.x - sin(uTime * .9) * 1.75)) * uScan * moves;\n" +
-    "  pos.z += band * .14;\n" +
-    "  vec4 clip = uPV * vec4(uRot * pos * uScale, 1.);\n" +
-    "  clip.xy += uOff * clip.w;\n" +
-    "  gl_Position = clip;\n" +
-    "  float size = (.55 + 1.5 * aSeed.y * aSeed.y) * uPx / max(clip.w, .1);\n" +
-    "  gl_PointSize = max(size * (1. + 1.4 * band + .35 * fly + .4 * uPulse), 1.3);\n" +
-    "  float twinkle = .72 + .28 * sin(uTime * (1. + aSeed.z * 2.) + aSeed.w * 30.);\n" +
-    "  float far = mix(1., .3, smoothstep(1.03, 1.7, clip.w / uD)) * mix(.55, 1., moves);\n" +
-    "  vA = twinkle * far * (.5 + .2 * fly + .8 * band);\n" +
-    "  vCol = mix(mix(pal(ca), pal(cb), e), vec3(1., .94, .82), min(1., .28 * fly + .7 * band + .3 * uPulse));\n" +
-    "}",
-    "#version 300 es\nprecision mediump float;\nin vec3 vCol; in float vA; out vec4 o;\n" +
-    "void main(){ vec2 c = gl_PointCoord - .5; float d = dot(c, c) * 4.; if(d > 1.) discard; float a = 1. - d; o = vec4(vCol * a * a * vA, 1.); }");
-
-  floor = program("#version 300 es\nprecision highp float;\nlayout(location=0) in vec2 aP;\n" +
-    "uniform mat4 uPV; uniform mat3 uRot; uniform vec2 uOff; uniform float uScale;\nout vec2 vP;\n" +
-    "void main(){ vP = aP; vec4 c = uPV * vec4(uRot * vec3(aP.x, -1.16, aP.y) * uScale, 1.); c.xy += uOff * c.w; gl_Position = c; }",
-    "#version 300 es\nprecision highp float;\nin vec2 vP; uniform float uRipple; out vec4 o;\n" +
-    "void main(){\n" +
-    "  vec2 q = vP * 2., fw = fwidth(q), g = abs(fract(q - .5) - .5) / fw;\n" +
-    "  float line = (1. - min(min(g.x, g.y), 1.)) * (1. - smoothstep(.25, .9, max(fw.x, fw.y)));\n" +
-    "  float r = length(vP), fade = exp(-r * .42);\n" +
-    "  float rip = smoothstep(.2, 0., abs(r - uRipple)) * clamp(1. - uRipple / 8., 0., 1.);\n" +
-    "  vec3 col = mix(vec3(1., .48, .1), vec3(.55, .48, 1.), smoothstep(.8, 4.5, r));\n" +
-    "  o = vec4(col * (line * .34 * fade + rip * .5 + exp(-r * r * .5) * .09), 1.);\n" +
-    "}");
-
-  back = program("#version 300 es\nprecision highp float;\nlayout(location=0) in vec2 aP; out vec2 vU;\nvoid main(){ vU = aP; gl_Position = vec4(aP, 0., 1.); }",
-    "#version 300 es\nprecision highp float;\nin vec2 vU; uniform vec2 uOff; uniform float uAspect, uPulse; out vec4 o;\n" +
-    "void main(){\n" +
-    "  vec2 p = vU - uOff; p.x *= uAspect;\n" +
-    "  vec3 c = vec3(.020, .023, .038);\n" +
-    "  c += vec3(1., .45, .1) * (.085 + .05 * uPulse) * exp(-dot(p, p) * 1.9);\n" +
-    "  vec2 a = p - vec2(.75, .5), b = p + vec2(.85, .35);\n" +
-    "  c += vec3(.5, .42, 1.) * .055 * exp(-dot(a, a) * 1.5) + vec3(.2, .9, .72) * .03 * exp(-dot(b, b) * 1.7);\n" +
-    "  c *= mix(.5, 1., smoothstep(1.75, .35, length(vU)));\n" +
-    "  c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5) / 255.;\n" +
-    "  o = vec4(c, 1.);\n" +
-    "}");
-}catch(e){ off3d(); if(window.console) console.warn("3D scene off:", e.message); return; }
-
-// ---------- buffers
-var seeds = new Float32Array(N * 4), rs = rng(23), i;
-for(i = 0; i < N * 4; i++) seeds[i] = rs();
-var scatter = new Float32Array(N * 4);   // where the points start from when the page opens
-for(i = 0; i < N; i++){ var a1 = rs() * TAU, y1 = rs() * 2 - 1, q1 = Math.sqrt(1 - y1 * y1), r1 = 2.2 + rs() * 2.6;
-  scatter[i*4] = Math.cos(a1) * q1 * r1; scatter[i*4+1] = y1 * r1; scatter[i*4+2] = Math.sin(a1) * q1 * r1; scatter[i*4+3] = pk(rs() < .5 ? AMBER : VIOLET, 0); }
-scatter.set(fixed, CORE * 4);
-
-var vaoP = gl.createVertexArray(), bufFrom = gl.createBuffer(), bufTo = gl.createBuffer(), bufSeed = gl.createBuffer();
-gl.bindVertexArray(vaoP);
-[[bufFrom, 0, scatter, gl.DYNAMIC_DRAW], [bufTo, 1, scatter, gl.DYNAMIC_DRAW], [bufSeed, 2, seeds, gl.STATIC_DRAW]].forEach(function(b){
-  gl.bindBuffer(gl.ARRAY_BUFFER, b[0]); gl.bufferData(gl.ARRAY_BUFFER, b[2], b[3]);
-  gl.enableVertexAttribArray(b[1]); gl.vertexAttribPointer(b[1], 4, gl.FLOAT, false, 0, 0); });
-function quad(data){ var v = gl.createVertexArray(), b = gl.createBuffer(); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, b);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); return v; }
-var vaoBack = quad([-1, -1, 3, -1, -1, 3]), vaoFloor = quad([-18, -18, 18, -18, -18, 18, -18, 18, 18, -18, 18, 18]);
-gl.bindVertexArray(null);
-
-// ---------- what is on show
-var T = 0, last = 0, mix = 1, morphing = false, pulse = 0, ripple = 9, wave = 1, scan = 0;
-var yaw = 0, pitch = .16, lookNow = LOOK.orb, offX = 0, offY = 0, scale = 1, placed = false, mx = 0, my = 0, sx = 0, sy = 0;
-var curId = "", curData = null, building = false, idleAt = Infinity, idleIx = 0, IDLE = ["brand", "product", "brand", "globe"];
-var fontReady = false;   // the brand name is drawn with the page's own heading font, so wait for that font
-function home(){ return fontReady ? "brand" : "orb"; }
-function fontIn(){ if(fontReady) return; fontReady = true; if(!building && curId === "orb"){ show("brand"); idleIx = 0; idleAt = T + 11; } }
-var spotA = document.getElementById("spot-start"), spotB = document.getElementById("spot-build");
-
-function show(key, name){
-  var id = key + (key === "name" || key === "done" ? ":" + name : "");
-  if(id === curId) return;
-  var data; try{ data = form(key, name || "Your product"); }catch(e){ return; }
-  curId = id; lookNow = LOOK[key] || LOOK.orb;
-  if(data === curData) return;                    // same form, only the angle and the effects change
-  gl.bindBuffer(gl.ARRAY_BUFFER, bufFrom); gl.bufferData(gl.ARRAY_BUFFER, curData || scatter, gl.DYNAMIC_DRAW);
-  gl.bindBuffer(gl.ARRAY_BUFFER, bufTo); gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
-  curData = data; mix = calm ? 1 : 0; morphing = !calm;
-}
-window.addEventListener("jk:view", function(e){
-  building = !!(e.detail && e.detail.building);
-  if(!building){ idleIx = 0; idleAt = T + 11; show(home()); }
-});
-window.addEventListener("jk:stage", function(e){
-  var d = e.detail || {}, name = String(d.name || "Your product").replace(/\s+/g, " ").trim();
-  if(name.length > 30) name = name.slice(0, 29).replace(/\s+\S*$/, "") + "…";
-  if(d.done){ show("done", name); pulse = 1.2; ripple = 0; }
-  else if(d.cur < 0) { show("spiral"); pulse = 1; ripple = 0; }
-  else show(STAGE_FORMS[d.cur] || "orb", name);
-});
-window.addEventListener("jk:pulse", function(){ pulse = Math.min(1.2, pulse + .4); });
-window.addEventListener("pointermove", function(e){ if(e.pointerType === "touch") return; mx = e.clientX / window.innerWidth * 2 - 1; my = e.clientY / window.innerHeight * 2 - 1; }, {passive: true});
-canvas.addEventListener("webglcontextlost", function(e){ e.preventDefault(); off3d(); });
-canvas.addEventListener("webglcontextrestored", function(){ window.location.reload(); });   // the run is kept, so the page comes back where it was
-if(document.fonts && document.fonts.load) document.fonts.load("700 80px 'Space Grotesk'").then(fontIn, fontIn); else fontIn();
-setTimeout(fontIn, 2500);   // no font after a moment: write it with whatever font the device has
-
-// A slow device gets a softer picture rather than a jerky one: the sharpness steps down, once or twice, and stays there.
-// The drawing area itself keeps its size (changing it mid-run is not safe in every browser): the softer picture is
-// drawn into its bottom-left corner and the area is stretched so that corner fills the screen.
-var sharp = 1, sharpSet = 1, seen = 0, slowSum = 0, slowN = 0;
-function pace(gap){
-  if(++seen < 40 || gap <= 0 || gap > .25) return;          // not the first moments, and not a pause while the page was hidden
-  slowSum += gap;
-  if(++slowN < 50) return;
-  if(slowSum / slowN > 1 / 30 && sharp > .56) sharp = sharp > .8 ? .75 : .55;
-  slowSum = 0; slowN = 0;
-}
-
-function draw(now){
-  requestAnimationFrame(draw);
-  pace((now - last) / 1000 || 0);
-  var dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
-  if(!calm) T += dt;
-
-  var cw = stage.clientWidth, ch = stage.clientHeight, dpr = Math.min(window.devicePixelRatio || 1, small ? 1.5 : 2);
-  var FW = Math.max(1, Math.round(cw * dpr)), FH = Math.max(1, Math.round(ch * dpr));
-  if(canvas.width !== FW || canvas.height !== FH){ canvas.width = FW; canvas.height = FH; }
-  if(sharp !== sharpSet){ sharpSet = sharp; canvas.style.width = canvas.style.height = (100 / sharp) + "%"; }
-  var W = Math.max(1, Math.round(FW * sharp)), H = Math.max(1, Math.round(FH * sharp));
-  gl.viewport(0, 0, W, H);
-
-  // follow the window in the page that the form shows through
-  var el = building ? spotB : spotA, r = el.getBoundingClientRect();
-  if(r.width > 10 && r.height > 10 && cw > 0 && ch > 0){
-    var tx = (r.left + r.width / 2) / cw * 2 - 1, ty = 1 - (r.top + r.height / 2) / ch * 2;
-    var ts = Math.min(r.width / 3.6, r.height / 2.5) / (ch * .5 * F / D), k = placed ? 1 - Math.exp(-dt * 7) : 1;
-    offX += (tx - offX) * k; offY += (ty - offY) * k; scale += (ts - scale) * k; placed = true;
-  }
-
-  if(morphing){ mix += dt / 2.7; if(mix >= 1){ mix = 1; morphing = false; pulse = Math.max(pulse, .55); ripple = 0; } }
-  if(!building && !morphing && !calm && T > idleAt){ idleIx = (idleIx + 1) % IDLE.length; show(IDLE[idleIx]); idleAt = T + (IDLE[idleIx] === "brand" ? 11 : 6.5); }
-  pulse *= Math.exp(-dt * 2.2); ripple = Math.min(9, ripple + dt * 3.2);
-  var e = 1 - Math.exp(-dt * 2.5);
-  wave += (lookNow[2] - wave) * e; scan += (lookNow[3] - scan) * e;
-  sx += (mx - sx) * (1 - Math.exp(-dt * 3)); sy += (my - sy) * (1 - Math.exp(-dt * 3));
-  yaw += (lookNow[0] + (lookNow[4] || .2) * Math.sin(T * .42) + sx * .28 - yaw) * e;
-  pitch += (lookNow[1] + sy * .12 - pitch) * e;
-
-  var c = Math.cos(yaw), s = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
-  var rot = [c, sp * s, -cp * s, 0, cp, sp, s, -sp * c, cp * c];
-  var near = .1, far = 100, p10 = (far + near) / (near - far), p14 = 2 * far * near / (near - far);
-  var pv = [F / (W / H), 0, 0, 0, 0, F, 0, 0, 0, 0, p10, -1, 0, 0, -D * p10 + p14, D];
-
-  gl.disable(gl.BLEND);
-  gl.useProgram(back.p); gl.uniform2f(back.u.uOff, offX, offY); gl.uniform1f(back.u.uAspect, W / H); gl.uniform1f(back.u.uPulse, pulse);
-  gl.bindVertexArray(vaoBack); gl.drawArrays(gl.TRIANGLES, 0, 3);
-
-  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
-  gl.useProgram(floor.p); gl.uniformMatrix4fv(floor.u.uPV, false, pv); gl.uniformMatrix3fv(floor.u.uRot, false, rot);
-  gl.uniform2f(floor.u.uOff, offX, offY); gl.uniform1f(floor.u.uScale, scale); gl.uniform1f(floor.u.uRipple, ripple);
-  gl.bindVertexArray(vaoFloor); gl.drawArrays(gl.TRIANGLES, 0, 6);
-
-  gl.useProgram(pts.p); gl.uniformMatrix4fv(pts.u.uPV, false, pv); gl.uniformMatrix3fv(pts.u.uRot, false, rot);
-  gl.uniform2f(pts.u.uOff, offX, offY); gl.uniform1f(pts.u.uTime, T); gl.uniform1f(pts.u.uMix, mix); gl.uniform1f(pts.u.uScale, scale);
-  gl.uniform1f(pts.u.uPx, .0185 * scale * H * .5 * F); gl.uniform1f(pts.u.uPulse, pulse); gl.uniform1f(pts.u.uWave, wave);
-  gl.uniform1f(pts.u.uScan, scan); gl.uniform1f(pts.u.uD, D);
-  gl.bindVertexArray(vaoP); gl.drawArrays(gl.POINTS, 0, N);
-}
-setTimeout(function(){ if(!curId) show(home()); }, 500);   // in case the page never says which view is up
-requestAnimationFrame(draw);
+  var form = d.getElementById("contact-form"), status = form.querySelector(".form__status");
+  form.addEventListener("submit", function(e){
+    e.preventDefault();
+    var ok = true;
+    form.querySelectorAll("[required]").forEach(function(f){
+      var good = f.value.trim() !== "" && f.checkValidity();
+      f.classList.toggle("bad", !good); f.setAttribute("aria-invalid", String(!good));
+      if(!good && ok){ f.focus(); ok = false; }
+    });
+    if(!ok){ status.textContent = "Please fill in your name, a valid email and a few lines about the idea."; return; }
+    function v(n){ return form.elements[n].value.trim(); }
+    var to = form.dataset.email;
+    var body = v("message") + "\n\n" + v("name") + (v("company") ? ", " + v("company") : "") + "\n" + v("email");
+    location.href = "mailto:" + to + "?subject=" + encodeURIComponent("Jinka demo for " + v("name")) + "&body=" + encodeURIComponent(body);
+    status.textContent = "Your email app should now open with the message ready to send. If nothing opens, write to " + to + ".";
+  });
 })();
 </script>
-
 <script>
+// The demo run. It plays through the stages of a build on a timer. Nothing is sent anywhere:
+// the run is kept in this browser only, so a refresh does not lose it.
 (function(){
   var $ = function(id){ return document.getElementById(id); };
   var STORE = "jk_demo_run";
-  // tells the 3D scene what is going on; the page works the same if nothing is listening
-  function tell(what, d){ try{ window.dispatchEvent(new CustomEvent("jk:" + what, {detail: d || {}})); }catch(e){} }
 
   // The eight stages a build goes through, and what each one does.
   var STAGES = [
-    ["understand","Understanding the idea",["Reading the brief and who it's for","Researching the domain and its rules","Mapping users, roles and journeys","Writing the product requirements"]],
-    ["signoff","Your sign-off on scope",["The requirements are ready for review","A real build waits here for your approval"]],
-    ["design","Designing the product",["Choosing the architecture","Designing the data model","Drawing every screen","A real build waits again for your approval of the design"]],
-    ["build","Building web, mobile and API",["Building the APIs and database","Building the web app","Building the iOS and Android app","Compiling everything end to end"]],
+    ["understand","Understanding the idea",["Reading the brief and who it's for","Researching the field and its rules","Mapping who uses it and how","Writing the product requirements"]],
+    ["signoff","Your sign-off on scope",["The requirements are ready for you to read","A real build waits here for your approval"]],
+    ["design","Designing the product",["Planning how the parts fit together","Deciding what data it keeps","Drawing every screen","A real build waits again for your approval of the design"]],
+    ["build","Building web, mobile and API",["Building the APIs and database","Building the web app","Building the iOS and Android app","Putting it all together"]],
     ["test","Testing like a real user",["Opening the app in a real browser","Walking every user journey","Checking phone-size screens","Fixing what broke, then testing again"]],
-    ["harden","Security and performance",["Security review","Fixing security findings","Performance and load checks"]],
-    ["ship","Shipping and documenting",["Writing the documentation","Packaging the release","Health-checking the release"]],
-    ["score","Final quality score",["Scoring the product against the original brief"]]
+    ["harden","Security and speed",["Security review","Fixing what the review found","Checking it holds up under load"]],
+    ["ship","Packing and documenting",["Writing the documentation","Packing the release","Checking the release starts and answers"]],
+    ["score","Final quality score",["Scoring the product against your original brief"]]
   ];
   // Demo pace: the second at which each stage starts, then the end of the run.
   var STARTS = [5, 38, 52, 80, 116, 148, 174, 195], END = 214;
@@ -785,27 +611,24 @@ requestAnimationFrame(draw);
   var examples = [
     ["Physio clinic bookings","A booking app for independent physiotherapy clinics. Patients book and pay for sessions on their phone, therapists see their day and write session notes, and the owner sees revenue and no-shows."],
     ["School fee tracker","An app for small private schools to collect fees. Parents get reminders and pay online, the accountant reconciles payments, and the principal sees who is overdue by class."],
-    ["Field-service jobs","A job app for an AC repair company. Customers raise a request, dispatch assigns a technician, the technician updates the job from the field with photos, and the customer approves the quote."]
+    ["AC repair jobs","A job app for an AC repair company. Customers raise a request, dispatch assigns a technician, the technician updates the job from the field with photos, and the customer approves the quote."]
   ];
   examples.forEach(function(e){
-    var b = document.createElement("button"); b.type = "button"; b.textContent = "Try: " + e[0];
-    b.addEventListener("click", function(){ $("idea").value = e[1]; $("idea").focus(); err(""); tell("pulse"); });
+    var b = document.createElement("button"); b.type = "button"; b.className = "link"; b.textContent = e[0];
+    b.addEventListener("click", function(){ $("idea").value = e[1]; $("idea").focus(); err(""); });
     $("ex").appendChild(b);
   });
-  $("idea").addEventListener("input", function(){ tell("pulse"); });
-  $("name").addEventListener("input", function(){ tell("pulse"); });
 
-  var kind = "idea", kept = {idea:"", spec:""}, attached = null;
+  var kind = "idea", kept = {idea: "", spec: ""}, attached = null;
   var hint = {idea: $("idea").getAttribute("placeholder"),
-    spec: "Paste your requirements spec here: users and roles, features, screens, rules, integrations. Or upload it as a file below."};
+    spec: "Paste your spec here: who uses it, the features, the screens, the rules. Or upload it as a file below."};
   var fileHint = $("fname").textContent;
   function setKind(k){
     if(k === kind) return;
     kept[kind] = $("idea").value; kind = k; $("idea").value = kept[k];
     $("idea").setAttribute("placeholder", hint[k]);
-    $("ilabel").textContent = k === "spec" ? "Your requirements spec" : "Your product idea";
-    $("t-idea").className = k === "idea" ? "on" : ""; $("t-spec").className = k === "spec" ? "on" : "";
-    $("t-idea").setAttribute("aria-selected", k === "idea"); $("t-spec").setAttribute("aria-selected", k === "spec");
+    $("ilabel").textContent = k === "spec" ? "Your spec" : "What do you want built?";
+    $("t-idea").setAttribute("aria-pressed", String(k === "idea")); $("t-spec").setAttribute("aria-pressed", String(k === "spec"));
     $("ex").hidden = k !== "idea"; $("specx").hidden = k !== "spec";
     err("");
   }
@@ -817,7 +640,7 @@ requestAnimationFrame(draw);
   $("file").addEventListener("change", function(){
     var f = this.files[0]; this.value = ""; if(!f) return;
     err(""); attached = {name: f.name};
-    $("fname").textContent = f.name + " · " + size(f.size) + " attached";
+    $("fname").textContent = f.name + ", " + size(f.size) + ", attached";
     if(/\.(md|markdown|txt)$/i.test(f.name) && f.size < 2 * 1024 * 1024){  // plain text is shown in the box
       var r = new FileReader();
       r.onload = function(){ $("idea").value = String(r.result).trim(); };
@@ -830,24 +653,27 @@ requestAnimationFrame(draw);
     var text = $("idea").value.trim(), name = $("name").value.trim();
     var file = kind === "spec" ? attached : null;
     if(text.length < 20 && !file){
-      err(kind === "spec" ? "Paste the spec or upload it as a file first." : "Describe the idea in a sentence or two.");
+      err(kind === "spec" ? "Paste the spec or upload it as a file first." : "Describe the idea in a sentence or two first.");
       $("idea").focus(); return;
     }
     var brief = text.replace(/\s+/g, " ");
     if(brief.length > 280) brief = brief.slice(0, 280).replace(/\s+\S*$/, "") + "…";
     run = {name: name, kind: kind, brief: brief, file: file ? file.name : "", started: Date.now()};
-    got = "";
-    save(); location.hash = "building"; route();
+    got = ""; save();
+    if(location.hash === "#building") show(true, true); else location.hash = "building";
   });
 
-  // ---------- view 2: product building
-  function clock(s){ s = Math.max(0, Math.floor(s)); var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
-    return [h, m, x].map(function(v){ return (v < 10 ? "0" : "") + v; }).join(":"); }
+  // ---------- view 2: the build. The block drawing from the top of the page goes up a stage at a time.
+  var art = document.querySelector(".sp__art .iso").cloneNode(true);
+  $("art").appendChild(art);
+  var blocks = art.querySelectorAll("g");
+  function raise(upTo){ blocks.forEach(function(g){ g.setAttribute("class", +g.dataset.stage <= upTo ? "in" : ""); }); }
 
-  // The heading: plain words, then the last words picked out in colour, as on the first view.
-  function heading(lead, last){
-    var h = $("title"), i = document.createElement("i");
-    h.textContent = lead + " "; i.textContent = last; h.appendChild(i);
+  function clock(s){ s = Math.max(0, Math.floor(s)); var m = Math.floor(s / 60), x = s % 60;
+    return [m, x].map(function(v){ return (v < 10 ? "0" : "") + v; }).join(":"); }
+  function lines(list){
+    var ul = $("nowl"); ul.innerHTML = ""; ul.hidden = !list.length;
+    list.forEach(function(line){ var li = document.createElement("li"); li.textContent = line; ul.appendChild(li); });
   }
 
   var drawn = "";
@@ -861,41 +687,33 @@ requestAnimationFrame(draw);
     var key = done ? "done" : String(cur);
     if(key === drawn) return;   // redraw only when the stage changes
     drawn = key;
-    tell("stage", {cur: cur, done: done, name: who});
+    raise(done ? STAGES.length : cur);
 
-    $("building").classList.toggle("over", done);
-    $("kick").textContent = done ? "Demo run complete" : "On the line";
-    if(done) heading(who + " has been through", "every stage.");
-    else heading(who + " is being", "built.");
-    $("state").textContent = done ? "Demo run complete" : cur < 0 ? "In the queue" : "Building";
-    $("dot").className = "dot" + (done ? " still" : "");
+    $("title").textContent = done ? who + " has been through every stage." : who + " is being built.";
+    $("state").textContent = done ? "Finished" : cur < 0 ? "Starting" : "Stage " + (cur + 1) + " of " + STAGES.length;
 
-    var b = run.brief || (run.file ? "Spec file: " + run.file : "");
+    var b = run.brief || (run.file ? run.file : "");
     $("brief").hidden = !b; $("brieft").textContent = b;
-    $("briefl").textContent = run.kind === "spec" ? (run.brief ? "The spec that went in begins" : "What went in") : "What went in";
+    $("briefl").textContent = run.kind === "spec" && run.brief ? "The spec begins:" : "What went in:";
 
     var host = $("stations"); host.innerHTML = "";
     STAGES.forEach(function(s, i){
       var st = done || i < cur ? "done" : i === cur ? "active" : "upcoming";
-      var d = document.createElement("div"); d.className = "st " + st;
-      d.innerHTML = '<div class="n"></div><div class="ring"></div><div class="t"></div><div class="s"></div>';
-      d.querySelector(".n").textContent = (i < 9 ? "0" : "") + (i + 1);
-      d.querySelector(".t").textContent = s[1];
-      d.querySelector(".s").textContent = {done:"Done", active: s[0] === "signoff" ? "In review" : "Working", upcoming:"Up next"}[st];
-      host.appendChild(d);
+      var li = document.createElement("li"), n = document.createElement("b"), w = document.createElement("small");
+      li.className = st; n.textContent = s[1];
+      w.textContent = {done: "Done", active: s[0] === "signoff" ? "Waiting for you" : "Working", upcoming: "Up next"}[st];
+      li.appendChild(n); li.appendChild(w); host.appendChild(li);
     });
 
     if(done){ clearInterval(timer); timer = null; depDrawn = null; ready(); return; }
-    var h, p = "", list = [];
-    if(cur < 0){ h = "Brief received"; p = "The factory is picking it up."; }
-    else { h = "Now: " + STAGES[cur][1]; list = STAGES[cur][2]; }
-    $("nowh").textContent = h; $("nowp").textContent = p; $("nowp").hidden = !p;
-    var ul = $("nowl"); ul.innerHTML = ""; ul.hidden = !list.length;
-    list.forEach(function(line){ var li = document.createElement("li"); li.textContent = line; ul.appendChild(li); });
+    $("nowk").textContent = "Right now";
+    $("nowh").textContent = cur < 0 ? "Reading what you wrote" : STAGES[cur][1];
+    $("nowp").hidden = true; $("actmsg").textContent = "";
+    lines(cur < 0 ? [] : STAGES[cur][2]);
     $("acts").hidden = true; $("addr").hidden = true;
   }
 
-  // ---------- a finished run: download the project files as a zip, or deploy to our servers
+  // ---------- a finished run: a sample zip, or a look at going live
   var DEPLOY = ["Setting up your server", "Starting the app and its database", "Checking that it answers"], STEP = 2.2;
   var depTimer = null, depDrawn = null, got = "";
   function slug(){
@@ -908,29 +726,23 @@ requestAnimationFrame(draw);
     var step = t < 0 ? -1 : Math.min(DEPLOY.length, Math.floor(t / STEP));   // -1 not asked for, then one step at a time, then live
     var live = step >= DEPLOY.length, busy = step >= 0 && !live;
     if(!busy){ clearInterval(depTimer); depTimer = null; } else if(!depTimer) depTimer = setInterval(ready, 300);
-    $("actmsg").textContent = got ? "Downloading " + got + ". It is a demo package."
-      : busy || live ? "" : "A real build runs for many hours and stops twice for your approval.";
+    $("actmsg").textContent = got ? "Downloading " + got + ". It is a sample that shows the folders, with no working code in it." : "";
     if(step === depDrawn) return;
     depDrawn = step;
 
     $("acts").hidden = false;
-    $("nowh").textContent = live ? who + " is live" : busy ? "Deploying " + who : "Next: download or deploy";
-    var p = live ? "It is running on our servers." : busy ? "" : "Take the project files as a zip, or put the product live on our servers.";
+    $("nowk").textContent = live ? "In a real build" : busy ? "Going live" : "What happens next";
+    $("nowh").textContent = live ? who + " would now be live" : busy ? "Putting " + who + " live" : "The code is yours to take";
+    var p = live ? "People could open it at an address like this one:" : busy ? "" : "With a real build you download the full source code here, or put the product live on our servers.";
     $("nowp").textContent = p; $("nowp").hidden = !p;
-    var ul = $("nowl"); ul.innerHTML = ""; ul.hidden = !busy;
-    if(busy) DEPLOY.slice(0, step + 1).forEach(function(line, i){
-      var li = document.createElement("li"); li.textContent = line; if(i < step) li.className = "ok still"; ul.appendChild(li);
-    });
-    $("addr").hidden = !live; $("addrt").textContent = slug() + ".jinka.vishvex.com";
-    var d = $("dep"); d.disabled = busy || live; d.textContent = live ? "Deployed" : busy ? "Deploying…" : "Deploy";
-    $("state").textContent = live ? "Live" : busy ? "Deploying" : "Demo run complete";
-    $("dot").className = "dot" + (busy ? "" : " still");
-    if(busy){ tell("stage", {cur: 6, done: false, name: who}); tell("pulse"); }   // the scene shows the globe while it goes out
-    else if(live) tell("stage", {cur: -1, done: true, name: who});
+    lines(busy ? DEPLOY.slice(0, step + 1) : []);
+    $("addr").hidden = !live; $("addr").textContent = slug() + ".jinka.vishvex.com";
+    var b = $("dep"); b.disabled = busy; b.hidden = live; if(busy) b.textContent = "Going live…"; else b.textContent = "Show me going live";
+    $("state").textContent = "Finished";
   }
   $("dep").addEventListener("click", function(){ if(!run || run.deployAt) return; run.deployAt = Date.now(); save(); ready(); });
 
-  // The demo package is a real zip, made here in the browser: the folders a finished build hands over.
+  // The sample package is a real zip, made here in the browser: the folders a finished build hands over.
   var CRC = (function(){ var t = [], n, c, k; for(n = 0; n < 256; n++){ c = n; for(k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
   function crc32(b){ var c = -1; for(var i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ -1) >>> 0; }
   function zip(files){   // [[path, text], ...] in, a zip file out; stored as they are, the files are tiny
@@ -957,7 +769,7 @@ requestAnimationFrame(draw);
     return new Blob(parts.concat(index, [e.buffer]), {type: "application/zip"});
   }
   function pack(){
-    var who = run.name || "Your product", root = slug() + "/", demo = "\n\nThis is a demo package from Jinka. This is a demo only.\n";
+    var who = run.name || "Your product", root = slug() + "/", demo = "\n\nThis is a sample package from the Jinka demo. There is no working code in it.\n";
     var folders = [["web", "the web app"], ["mobile", "the iOS and Android app"], ["server", "the APIs behind them"],
       ["database", "the database and its set-up"], ["tests", "the automated tests"], ["docs", "the documentation"]];
     var files = [[root + "README.md", "# " + who + "\n\nA finished build hands over these folders, with the full source code:\n\n"
@@ -973,23 +785,31 @@ requestAnimationFrame(draw);
     var file = slug() + ".zip", a = document.createElement("a"), url = URL.createObjectURL(pack());
     a.href = url; a.download = file; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function(){ URL.revokeObjectURL(url); }, 20000);
-    got = file; ready(); tell("pulse");
+    got = file; ready();
   });
 
-  $("again").addEventListener("click", function(){ run = null; got = ""; save(); location.hash = "start"; route(); });
+  $("again").addEventListener("click", function(){
+    run = null; got = ""; save(); attached = null; $("fname").textContent = fileHint;
+    history.replaceState(null, "", "#try"); show(false, true);
+  });
 
-  // ---------- which view shows: #building while a run exists, the form otherwise
-  function route(){
-    var building = location.hash === "#building" && !!run;
+  // ---------- which view shows: the build while a run exists and the address says #building, the form otherwise.
+  // Other links on the page (#book, #how) leave the demo as it is.
+  function show(building, move){
+    building = building && !!run;
     $("start").hidden = building; $("building").hidden = !building;
-    tell("view", {building: building});
     clearInterval(timer); timer = null; clearInterval(depTimer); depTimer = null;
     if(building){ drawn = ""; render(); if((Date.now() - run.started) / 1000 < END) timer = setInterval(render, 500); }
-    window.scrollTo(0, 0);
+    if(move){ $("try").scrollIntoView(); (building ? $("title") : $("idea")).focus({preventScroll: true}); }
+  }
+  function route(){
+    var h = location.hash;
+    if(h === "#building") show(true, true);
+    else if(h === "#try" || h === "#start" || h === "") show(false, false);
   }
   run = load();
-  window.addEventListener("hashchange", route);
-  route();
+  addEventListener("hashchange", route);
+  if(location.hash === "#building") route();
 })();
 </script>
 </body>
